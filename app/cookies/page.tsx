@@ -15,7 +15,7 @@ export default function CookiesPage() {
     <LegalPage title="Cookie Policy">
       <p>
         Cookies are small files a website stores in your browser. This page lists the ones {courseConfig.siteName} uses. Analytics
-        cookies stay off unless you accept them in the cookie banner.
+        and attribution storage stay off, and Google Analytics does not load at all, unless you accept them in the cookie banner.
       </p>
       <p>
         <CookieSettingsLink className="font-semibold text-green-400 underline hover:text-green-300" /> to change your choice at any time.
@@ -30,10 +30,11 @@ export default function CookiesPage() {
           <tr><td>next-auth.session-token</td><td>Keeps you logged in to the course</td><td>30 days</td></tr>
           <tr><td>next-auth.csrf-token, next-auth.callback-url, next-auth.state, next-auth.pkce.code_verifier</td><td>Security and sign-in, including Google sign-in</td><td>Session, or up to 15 minutes</td></tr>
           <tr><td>aimm_consent (stored in your browser, not a cookie)</td><td>Remembers your cookie choice</td><td>Until you clear it</td></tr>
+          <tr><td>nextauth.message (stored in your browser, not a cookie)</td><td>Keeps your login in sync across open tabs</td><td>Until you clear it</td></tr>
         </tbody>
       </table>
 
-      <h2>Attribution</h2>
+      <h2>Attribution (only with your consent)</h2>
       <table>
         <thead>
           <tr><th>Name</th><th>What it does</th><th>How long</th></tr>
@@ -41,8 +42,8 @@ export default function CookiesPage() {
         <tbody>
           <tr>
             <td>aimm_utm_first, aimm_utm_last</td>
-            <td>Remember the campaign tags of the link you arrived from (for example which YouTube video), so a sign-up or purchase can be credited to it.</td>
-            <td>Until you close your browser. 90 days if you accept analytics cookies.</td>
+            <td>Remember the campaign tags of the link you arrived from (for example which YouTube video), so a later sign-up or purchase can be credited to it. Stored as cookies and in your browser&apos;s local storage.</td>
+            <td>90 days</td>
           </tr>
         </tbody>
       </table>
@@ -57,15 +58,15 @@ export default function CookiesPage() {
         </tbody>
       </table>
       <p>
-        If you don&apos;t accept, Google Analytics runs in consent mode: it sets no cookies and only receives basic, cookieless signals
-        (for example that a page was viewed).
+        If you don&apos;t accept, the Google Analytics script is not loaded and nothing is sent to Google. If you accept and later
+        change your mind, the analytics and attribution cookies are deleted.
       </p>
 
       <h2>Third parties</h2>
       <ul>
         <li><strong>Stripe</strong> sets its own cookies on its checkout page to process payments and prevent fraud.</li>
         <li><strong>Google</strong> sets its own cookies if you use Google sign-in.</li>
-        <li><strong>YouTube</strong> videos are embedded in privacy-enhanced mode and set no cookies until you press play.</li>
+        <li><strong>YouTube</strong> videos only load when you press play. YouTube may then set its own cookies.</li>
       </ul>
 
       <h2>More information</h2>

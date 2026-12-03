@@ -12,6 +12,8 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const dynamic = "force-dynamic";
 
+const GA_ID = "G-4MDV9WWY12";
+
 const SITE_DESCRIPTION =
   "Practical AI builds you can actually sell, with the real cost, what needed fixing and what David would charge. Plus honest tool verdicts and a free build kit.";
 
@@ -51,8 +53,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <head>
-        <script src="https://apps.abacus.ai/chatllm/appllm-lib.js"></script>
-        {/* Google Analytics with Consent Mode v2: everything denied until the visitor accepts (components/cookie-consent.tsx) */}
+        {/* Google Analytics, consent-first ("basic" Consent Mode v2):
+            the GA script is NOT loaded and nothing is sent to Google until the visitor accepts
+            analytics in the cookie banner (components/cookie-consent.tsx). */}
         <script dangerouslySetInnerHTML={{ __html: `
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
@@ -60,18 +63,23 @@ export default function RootLayout({
             ad_storage: 'denied',
             ad_user_data: 'denied',
             ad_personalization: 'denied',
-            analytics_storage: 'denied',
-            wait_for_update: 500
+            analytics_storage: 'denied'
           });
+          window.__aimmLoadGA = function () {
+            if (window.__aimmGALoaded) return;
+            window.__aimmGALoaded = true;
+            gtag('consent', 'update', { analytics_storage: 'granted' });
+            gtag('js', new Date());
+            gtag('config', '${GA_ID}');
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=${GA_ID}';
+            document.head.appendChild(s);
+          };
           try {
-            if (localStorage.getItem('aimm_consent') === 'granted') {
-              gtag('consent', 'update', { analytics_storage: 'granted' });
-            }
+            if (localStorage.getItem('aimm_consent') === 'granted') window.__aimmLoadGA();
           } catch (e) {}
-          gtag('js', new Date());
-          gtag('config', 'G-4MDV9WWY12');
         `}} />
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-4MDV9WWY12"></script>
       </head>
       <body className={`${inter.className} bg-gray-900 text-white antialiased`}>
         <Providers>

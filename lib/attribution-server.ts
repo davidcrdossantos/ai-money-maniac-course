@@ -41,14 +41,35 @@ function toFields(o: Record<string, string>): AttributionFields {
   }
 }
 
-/** First-touch: the first tagged link this browser arrived from. */
-export function getFirstTouch(req: NextRequest): AttributionFields {
-  return toFields(parseCookie(req, 'aimm_utm_first'))
+/** Turns a flat map with an optional prefix ("first_") into attribution fields. */
+function fromFlat(o: Record<string, unknown> | URLSearchParams | null | undefined, prefix = ''): AttributionFields {
+  if (!o) return {}
+  const get = (k: string) => (o instanceof URLSearchParams ? o.get(prefix + k) : (o as Record<string, unknown>)[prefix + k])
+  const out: Record<string, string> = {}
+  for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'landing_page']) {
+    const v = get(k)
+    if (typeof v === 'string' && v) out[k] = v
+  }
+  return toFields(out)
 }
 
-/** Last-touch: the most recent tagged link. */
-export function getLastTouch(req: NextRequest): AttributionFields {
-  return toFields(parseCookie(req, 'aimm_utm_last'))
+/**
+ * First-touch: the first tagged link this browser arrived from.
+ * Reads the consent-gated cookie first, then a fallback the browser sent explicitly
+ * (sign-up body or checkout query string) for visitors who have not accepted cookies.
+ */
+export function getFirstTouch(req: NextRequest, fallback?: Record<string, unknown> | URLSearchParams | null): AttributionFields {
+  const fromCookie = toFields(parseCookie(req, 'aimm_utm_first'))
+  if (hasAttribution(fromCookie)) return fromCookie
+  const first = fromFlat(fallback, 'first_')
+  return hasAttribution(first) ? first : fromFlat(fallback)
+}
+
+/** Last-touch: the most recent tagged link. Same fallback rules as getFirstTouch. */
+export function getLastTouch(req: NextRequest, fallback?: Record<string, unknown> | URLSearchParams | null): AttributionFields {
+  const fromCookie = toFields(parseCookie(req, 'aimm_utm_last'))
+  if (hasAttribution(fromCookie)) return fromCookie
+  return fromFlat(fallback)
 }
 
 export function hasAttribution(a: AttributionFields): boolean {

@@ -38,8 +38,10 @@ async function createCheckout(request: NextRequest): Promise<CheckoutResult> {
 
   // Attribution: last-touch for this purchase; backfill first-touch on the user if missing
   // (covers Google sign-ins, which skip /api/signup).
-  const lastTouch = getLastTouch(request);
-  const firstTouch = getFirstTouch(request);
+  // Cookie if the visitor accepted analytics, otherwise the query string the browser sent
+  const query = request.nextUrl.searchParams;
+  const lastTouch = getLastTouch(request, query);
+  const firstTouch = getFirstTouch(request, query);
   if (!user.utmSource && !user.utmContent && hasAttribution(firstTouch)) {
     await prisma.user.update({ where: { id: user.id }, data: firstTouch });
   }

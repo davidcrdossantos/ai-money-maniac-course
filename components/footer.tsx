@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { courseConfig } from "@/lib/course-config";
-import { getLastUpdatedLabel } from "@/lib/site-config";
+import { getLastUpdatedLabel, siteConfig } from "@/lib/site-config";
 import { FooterSignup } from "@/components/footer-signup";
 import { CookieSettingsLink } from "@/components/cookie-consent";
 
@@ -45,6 +45,7 @@ export function Footer() {
             <p className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-3">Legal</p>
             <ul className="space-y-2">
               {[
+                { label: "Legal Notice", href: "/legal-notice" },
                 { label: "Terms and Conditions", href: "/terms" },
                 { label: "Privacy Policy", href: "/privacy" },
                 { label: "Refund Policy", href: "/refund" },
@@ -71,7 +72,13 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pt-4 border-t border-gray-900">
-          <p className="text-gray-600 text-xs">© {year} {courseConfig.siteName}. All rights reserved.</p>
+          <p className="text-gray-600 text-xs">
+            © {year} {siteConfig.legal.operator}, trading as {courseConfig.siteName}. All rights reserved.
+          </p>
+          <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded border border-gray-700 px-3 py-1.5 text-xs font-semibold text-gray-300 hover:border-gray-500 hover:text-white">
+            Livro de Reclamações Eletrónico
+          </a>
           <p className="text-gray-600 text-xs">
             <a href={`mailto:${courseConfig.contactEmail}`} className="hover:text-gray-400 transition-colors">{courseConfig.contactEmail}</a>
           </p>

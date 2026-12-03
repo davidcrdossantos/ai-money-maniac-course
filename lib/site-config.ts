@@ -29,7 +29,7 @@ export const siteConfig = {
     // Optional: a direct link to the kit (Google Drive, Notion, PDF).
     // If set, the thank-you page shows a download button as well as the email note.
     // [DAVID: paste the kit URL here, or leave empty if your email tool delivers it]
-    deliveryUrl: '',
+    deliveryUrl: '' as string,
     contents: [
       {
         title: 'A finished example website',
@@ -63,20 +63,31 @@ export const siteConfig = {
   },
   // Sample lesson for /course in live mode. Use the YouTube embed form:
   // https://www.youtube-nocookie.com/embed/VIDEO_ID
-  sampleLessonEmbedUrl: '',
+  sampleLessonEmbedUrl: '' as string,
 
   // ── Legal ───────────────────────────────────────────────────────────────
   // Who runs the site, as shown on the privacy policy and terms.
   // [DAVID: confirm, and add a company name or postal address if you trade through one]
   legal: {
-    operator: 'David dos Santos, trading as AI Money Maniac',
+    // The business behind the site: David's freelance (sole trader) business in Portugal.
+    // [DAVID: Portuguese law asks for your full name as registered with Finanças]
+    operator: 'David dos Santos',
+    businessType: 'freelance sole trader',
+    tradingName: 'AI Money Maniac',
     country: 'Portugal',
+    // [DAVID: required by EU/Portuguese e-commerce law. Business postal address (as registered with Finanças)]
+    address: '' as string,
+    // [DAVID: your NIF / VAT number (e.g. PT123456789). Required on the site if you sell online]
+    taxId: '' as string,
+    // [DAVID: a contact phone number. Portuguese e-commerce law expects one alongside the email]
+    phone: '' as string,
     supervisoryAuthority: 'the Comissão Nacional de Proteção de Dados (CNPD) in Portugal',
     // Date shown on all legal pages. Update when you change any of them.
     lastUpdated: 'December 3, 2026',
     // Name of the email tool, for the privacy policy. [DAVID: e.g. 'Kit', 'MailerLite']
     emailProviderName: 'our email marketing provider',
   },
+
 
   // ── Instructor photo ────────────────────────────────────────────────────
   // [DAVID: add your photo at /public/david.jpg]

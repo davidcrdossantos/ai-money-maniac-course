@@ -2,6 +2,7 @@ import Link from "next/link";
 import { courseConfig } from "@/lib/course-config";
 import { siteConfig } from "@/lib/site-config";
 import { LegalPage } from "@/components/legal-page";
+import { BusinessDetails } from "@/components/business-details";
 
 export default function Terms() {
   const email = courseConfig.contactEmail;
@@ -11,6 +12,9 @@ export default function Terms() {
         These terms apply when you use {courseConfig.siteUrl} or buy {courseConfig.productName} (&quot;the course&quot;). The site is
         run by {siteConfig.legal.operator}. By creating an account or buying the course you agree to them.
       </p>
+
+      <h2>Who you are buying from</h2>
+      <BusinessDetails />
 
       <h2>Payment</h2>
       <p>
@@ -24,10 +28,15 @@ export default function Terms() {
         updates. Your account is for you only. You may not share your login, or copy, resell or redistribute course content.
       </p>
 
-      <h2>Refunds</h2>
+      <h2>Refunds and your right of withdrawal</h2>
       <p>
-        There is a {courseConfig.refundDays}-day money-back guarantee. See the <Link href="/refund">Refund Policy</Link>. If you are a
-        consumer in the EU or UK, this is in addition to your legal rights, and it is longer than the statutory withdrawal period.
+        There is a {courseConfig.refundDays}-day money-back guarantee. See the <Link href="/refund">Refund Policy</Link>.
+      </p>
+      <p>
+        If you are a consumer in the EU or UK, you also have a legal right to withdraw from the purchase within 14 days without
+        giving a reason. The {courseConfig.refundDays}-day guarantee gives you more than this: you can ask for a full refund for{" "}
+        {courseConfig.refundDays} days, even after you have started the course. To withdraw or ask for a refund, email{" "}
+        <a href={`mailto:${email}`}>{email}</a> with a clear statement that you want to cancel. Your legal rights are not affected by these terms.
       </p>
 
       <h2>Free resources and emails</h2>
@@ -56,6 +65,25 @@ export default function Terms() {
       <p>
         Nothing in these terms limits liability that cannot be limited by law. Otherwise, liability for any claim relating to the course
         is limited to the amount you paid for it.
+      </p>
+
+      <h2>Complaints and disputes</h2>
+      <p>
+        Please email <a href={`mailto:${email}`}>{email}</a> first, and I will try to sort it out quickly. Consumers can also use the
+        Portuguese electronic complaints book, the{" "}
+        <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Livro de Reclamações</a>.
+      </p>
+      <p>
+        If a dispute is not resolved, consumers can use an alternative dispute resolution body. For online purchases this is the{" "}
+        <a href="https://www.cniacc.pt" target="_blank" rel="noopener noreferrer">CNIACC</a> (Centro Nacional de Informação e
+        Arbitragem de Conflitos de Consumo). More options are listed on the{" "}
+        <a href="https://www.consumidor.gov.pt" target="_blank" rel="noopener noreferrer">Portal do Consumidor</a>.
+      </p>
+
+      <h2>Governing law</h2>
+      <p>
+        These terms are governed by Portuguese law. If you are a consumer living elsewhere, you keep the protection of the mandatory
+        consumer laws of your country.
       </p>
 
       <h2>Changes</h2>

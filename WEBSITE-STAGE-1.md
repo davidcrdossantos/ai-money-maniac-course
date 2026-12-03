@@ -163,20 +163,79 @@ Run this **before** the deploy goes live. Otherwise signup and checkout will fai
 - The affiliate disclosure says "A sponsor pays for the feature, not the opinion" and "I recommend tools I have used myself". These must match your sponsor contracts. Your own rule is no negative verdicts on current sponsors, which a reader could see as conflicting with "not the opinion". Either soften that line or add the honest-verdict clause to contracts first.
 - Setting the session-only UTM cookie before consent is a judgement call under EU cookie rules. The strictest reading would wait for consent.
 
+## Third commit: Abacus removed, strict consent, Portuguese legal requirements
+
+**Abacus removed**
+- The `apps.abacus.ai` script is gone from `app/layout.tsx`.
+- `.yarnrc.yml` is deleted. It pointed at Abacus's hosting folder, and Vercel uses npm anyway.
+- Purchase notification emails went through Abacus's email API. They now go through `lib/notify.ts` to `NOTIFY_WEBHOOK_URL` (see below).
+- Purchase completion lives in one place, `lib/purchases.ts`, used by both the Stripe webhook and the success page. The course unlocks and the notification fires exactly once, whichever arrives first. Before, the email only sent if the buyer landed back on the success page.
+- **The contact form now delivers messages** through the same webhook, with validation and a visible error state. In production, if the webhook isn't set, the form tells the visitor to email you instead of failing silently.
+- The contact page showed `aimoneymachine93@gmail.com`. It now uses `courseConfig.contactEmail` like the rest of the site.
+
+**Strict consent**
+- **UTMs:** nothing is written to the browser before consent. Tags are held in page memory only, which survives clicking around the site but not a reload.
+  - When a visitor submits the kit form or creates an account, the tags travel with that submission. The privacy policy discloses this.
+  - Checkout receives them in the URL.
+  - After consent they're saved for 90 days. Rejecting or withdrawing consent deletes them.
+- **Google Analytics:** the script doesn't load at all until the visitor accepts (basic Consent Mode). Withdrawing consent deletes the `_ga` cookies. GA4 events (`generate_lead`, `purchase`) are only sent with consent.
+- **YouTube:** the sample lesson is click-to-load, so nothing loads from YouTube until the visitor presses play.
+
+**What strict consent does to your two-week gate:** GA4 now only counts sign-ups from visitors who accept cookies, so it will undercount. Judge the gate on the sign-up count in your email tool, broken down by `utm_content` (every sign-up carries it). Use YouTube Studio for clicks and views.
+
+**Portuguese and EU legal requirements**
+- **New `/legal-notice` page:** your business details, the Livro de Reclamações and the alternative dispute resolution bodies (CNIACC and the Portal do Consumidor). It's linked in the footer, with a prominent Livro de Reclamações Eletrónico button at the bottom of every page.
+- **Terms:**
+  - who you are buying from;
+  - the EU 14-day withdrawal right, explained alongside the 30-day guarantee;
+  - complaints and dispute bodies;
+  - Portuguese law with consumer protections kept.
+- **Footer:** the copyright line names you as the operator.
+- **Signup page:** "By creating an account you agree to the Terms and Privacy Policy".
+
+## Connect owner notifications (purchases and contact form)
+
+```
+NOTIFY_WEBHOOK_URL=https://hook.eu2.make.com/xxxxx
+NOTIFY_WEBHOOK_SECRET=any-long-random-string   # optional, sent as X-Webhook-Secret
+```
+
+In Make: create a Custom webhook, then a router on `type` (`purchase` or `contact`), then "Send an email" to yourself.
+- Purchase payloads include `customer_email`, `customer_name`, `amount`, `currency`, `stripe_session_id`, `utm_source`, `utm_campaign` and `utm_content`.
+- Contact payloads include `name`, `email` and `message`. Set the email's reply-to to `email`.
+
+As a backup with no setup, turn on Stripe's own "Successful payments" email under Stripe Dashboard, Settings, Notifications.
+
+## Needed from David (legal)
+
+Put these in `siteConfig.legal` in `lib/site-config.ts`. They appear on the Legal Notice, Terms and Privacy pages.
+1. **Full name as registered with Finanças.** Portuguese law asks for your full name; the site currently shows "David dos Santos".
+2. **Business postal address.** Required for online sellers.
+3. **NIF**, and your VAT number if you're registered for VAT.
+4. **Contact phone number.** Expected alongside email.
+5. **Contact email:** confirm `hello@aimoneymaniac.com` exists and you receive it. Otherwise change `contactEmail` in `lib/course-config.ts`.
+6. **Livro de Reclamações Eletrónico:** register your business at livroreclamacoes.pt, which is how complaints reach you. Linking to the platform alone isn't enough.
+7. **Email tool name** (`emailProviderName`) for the privacy policy.
+8. **Sponsor wording** in the affiliate disclosure (see above).
+9. **VAT on course sales (for your accountant):** selling digital courses to consumers in other EU countries can mean charging their country's VAT through OSS, depending on your Portuguese VAT regime and EU sales thresholds. Stripe Tax can calculate it if needed.
+
+Also turn on double opt-in in your email tool. It's the cleanest proof of consent for the email list.
+
 ## Still open
 
-1. **The contact form goes nowhere.** `app/api/contact/route.ts` only logs messages.
-2. **Leftover Abacus script.** `app/layout.tsx` still loads `apps.abacus.ai/chatllm/appllm-lib.js`. The purchase notification email also goes through an Abacus API (`ABACUSAI_API_KEY`), so check you still receive those emails.
-3. **Lesson preview flags aren't honoured.** Non-buyers can't open "free preview" lessons.
-4. **Newer local copy.** If one exists, merge these changes into it rather than this one.
+1. **Lesson preview flags aren't honoured.** Non-buyers can't open "free preview" lessons.
+2. **Newer local copy.** If one exists, merge these changes into it rather than this one.
 
 ## Deploy checklist
 
 1. Run `npx prisma db push` against production (see above).
 2. In Vercel, set:
    - `EMAIL_PROVIDER` and its keys;
-   - `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` (check they're already there);
+   - `NOTIFY_WEBHOOK_URL`;
+   - `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`;
    - `NEXTAUTH_URL=https://www.aimoneymaniac.com` (or your canonical domain).
-3. In Stripe, set the webhook endpoint `https://<domain>/api/webhook/stripe` with events `checkout.session.completed` and `checkout.session.expired`.
-4. Push, then do one test purchase with a Stripe test key, or a live purchase you refund.
-5. In GA4, mark `generate_lead` and `purchase` as key events.
+3. Delete the old Abacus variables from Vercel: `ABACUSAI_API_KEY`, `WEB_APP_ID` and `NOTIF_ID_COURSE_PURCHASE`.
+4. In Stripe, set the webhook endpoint `https://<domain>/api/webhook/stripe` with events `checkout.session.completed` and `checkout.session.expired`.
+5. Fill in the legal details above, then push.
+6. Do one test purchase (test key, or a live purchase you refund), and send one contact form message.
+7. In GA4, mark `generate_lead` and `purchase` as key events.

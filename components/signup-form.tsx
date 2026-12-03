@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
-import { getAttribution, UTM_KEYS } from '@/lib/utm'
+import { getAttribution, hasAnalyticsConsent, UTM_KEYS } from '@/lib/utm'
 
 declare global {
   interface Window {
@@ -32,7 +32,8 @@ type Status = 'idle' | 'submitting' | 'success' | 'error'
 /** Fires a GA4 event and resolves once it is sent (or after 800 ms, so navigation never hangs). */
 function sendGaEvent(name: string, params: Record<string, string>): Promise<void> {
   return new Promise(resolve => {
-    if (typeof window === 'undefined' || typeof window.gtag !== 'function') return resolve()
+    // Only send to Google Analytics if the visitor accepted analytics cookies
+    if (typeof window === 'undefined' || typeof window.gtag !== 'function' || !hasAnalyticsConsent()) return resolve()
     let done = false
     const finish = () => {
       if (!done) {

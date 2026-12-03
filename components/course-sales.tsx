@@ -58,6 +58,7 @@ const faqs = [
 export function CourseSales() {
   const [openModule, setOpenModule] = useState<string | null>(null)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
+  const [loadVideo, setLoadVideo] = useState(false)
   const [checkoutNotice, setCheckoutNotice] = useState<'cancelled' | 'error' | null>(null)
 
   // Set by /api/checkout when someone comes back from Stripe without paying, or checkout fails
@@ -169,13 +170,24 @@ export function CourseSales() {
               <h2 className="mb-3 text-3xl font-bold text-white">Watch a sample lesson</h2>
               <p className="mb-6 text-gray-400">See exactly how a lesson is taught before you decide.</p>
               <div className="aspect-video overflow-hidden rounded-xl border border-gray-700 bg-gray-900">
-                {siteConfig.sampleLessonEmbedUrl ? (
+                {siteConfig.sampleLessonEmbedUrl && !loadVideo ? (
+                  // Click-to-load: nothing is requested from YouTube until the visitor chooses to play
+                  <button
+                    type="button"
+                    onClick={() => setLoadVideo(true)}
+                    className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-gray-300 hover:text-white"
+                  >
+                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-red-600 text-2xl text-white" aria-hidden>▶</span>
+                    <span className="font-semibold">Play the sample lesson</span>
+                    <span className="max-w-sm text-xs text-gray-500">Loads the video from YouTube, which may set its own cookies.</span>
+                  </button>
+                ) : siteConfig.sampleLessonEmbedUrl ? (
                   <iframe
-                    src={siteConfig.sampleLessonEmbedUrl}
+                    src={`${siteConfig.sampleLessonEmbedUrl}${siteConfig.sampleLessonEmbedUrl.includes('?') ? '&' : '?'}autoplay=1`}
                     title="Sample lesson from the course"
                     className="h-full w-full"
                     loading="lazy"
-                    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allow="autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                   />
                 ) : (

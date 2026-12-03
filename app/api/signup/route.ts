@@ -34,8 +34,8 @@ export async function POST(req: NextRequest) {
         email,
         password: hashedPassword,
         name: name || email.split("@")[0],
-        // First-touch attribution from the UTM cookie (which video sent them)
-        ...getFirstTouch(req),
+        // First-touch attribution (which video sent them): cookie if consented, else what the form sent
+        ...getFirstTouch(req, typeof body.attribution === "object" ? body.attribution : null),
       },
     });
     return NextResponse.json({ id: user.id, email: user.email, name: user.name }, { status: 201 });

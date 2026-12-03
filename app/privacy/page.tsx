@@ -2,6 +2,7 @@ import Link from "next/link";
 import { courseConfig } from "@/lib/course-config";
 import { siteConfig } from "@/lib/site-config";
 import { LegalPage } from "@/components/legal-page";
+import { BusinessDetails } from "@/components/business-details";
 
 export default function Privacy() {
   const { legal } = siteConfig;
@@ -10,9 +11,12 @@ export default function Privacy() {
     <LegalPage title="Privacy Policy">
       <p>
         This policy explains what personal data {courseConfig.siteName} collects when you use {courseConfig.siteUrl}, why, who it is
-        shared with and what your rights are. The site is run by {legal.operator}, based in {legal.country}, who is the data
-        controller. Questions go to <a href={`mailto:${email}`}>{email}</a>.
+        shared with and what your rights are.
       </p>
+
+      <h2>Who is responsible for your data</h2>
+      <p>The data controller is:</p>
+      <BusinessDetails />
 
       <h2>What I collect</h2>
       <ul>
@@ -33,15 +37,17 @@ export default function Privacy() {
         </li>
         <li>
           <strong>Attribution:</strong> if you arrive through a tagged link (for example from a YouTube video description), the
-          link&apos;s campaign tags (utm_source, utm_medium, utm_campaign, utm_content, utm_term) and the page you landed on. These
-          are saved with your sign-up, account or purchase so I can see which videos are useful.
+          link&apos;s campaign tags (utm_source, utm_medium, utm_campaign, utm_content, utm_term) and the page you landed on. If you
+          then sign up, create an account or buy, these tags are sent with that form and saved with it, so I can see which videos
+          are useful. Nothing is stored in your browser for this unless you accept analytics cookies, in which case the tags are
+          kept for 90 days (see the <Link href="/cookies">Cookie Policy</Link>).
         </li>
         <li>
           <strong>Contact form messages:</strong> your name, email address and message.
         </li>
         <li>
           <strong>Analytics:</strong> pages visited, device and browser type, approximate location and similar usage data, through
-          Google Analytics. Analytics cookies are only set if you accept them. See the <Link href="/cookies">Cookie Policy</Link>.
+          Google Analytics. Google Analytics only loads if you accept analytics cookies. See the <Link href="/cookies">Cookie Policy</Link>.
         </li>
       </ul>
 
@@ -49,9 +55,9 @@ export default function Privacy() {
       <ul>
         <li><strong>To deliver the course you bought</strong> (account, purchase, progress): performance of a contract.</li>
         <li><strong>To send the free kit and emails you signed up for:</strong> your consent. You can unsubscribe from any email at any time.</li>
-        <li><strong>To measure site usage with analytics cookies:</strong> your consent, given through the cookie banner.</li>
+        <li><strong>To measure site usage with analytics cookies, and to keep attribution tags in your browser:</strong> your consent, given through the cookie banner. You can withdraw it at any time with &quot;Cookie settings&quot; in the footer.</li>
         <li>
-          <strong>To see which videos and pages lead to sign-ups and purchases (attribution), keep the site secure and prevent spam:</strong>{" "}
+          <strong>To record which link led to a sign-up or purchase you submit (attribution), keep the site secure and prevent spam:</strong>{" "}
           legitimate interests in running and improving the site.
         </li>
         <li><strong>To keep payment and tax records:</strong> legal obligation.</li>
@@ -66,7 +72,8 @@ export default function Privacy() {
         <li><strong>Vercel:</strong> website hosting.</li>
         <li><strong>Neon:</strong> database hosting for accounts, purchases and course progress.</li>
         <li><strong>{legal.emailProviderName.charAt(0).toUpperCase() + legal.emailProviderName.slice(1)}:</strong> storing the email list and sending emails, sometimes through an automation tool such as Make.</li>
-        <li><strong>YouTube:</strong> embedded videos use YouTube&apos;s privacy-enhanced mode, which sets no cookies until you press play.</li>
+        <li><strong>Make (automation):</strong> forwards contact form messages and purchase notifications to my inbox, and may pass sign-ups to the email tool.</li>
+        <li><strong>YouTube:</strong> embedded videos only load from YouTube when you press play.</li>
       </ul>
       <p>
         Some of these providers process data outside the European Economic Area, mainly in the United States. Where they do, transfers

@@ -10,11 +10,32 @@ import { CONSENT_KEY, persistUtmAfterConsent, clearPersistentUtm } from '@/lib/u
 
 export const OPEN_COOKIE_SETTINGS_EVENT = 'aimm:open-cookie-settings'
 
+declare global {
+  interface Window {
+    __aimmLoadGA?: () => void
+  }
+}
+
+/** Deletes Google Analytics cookies (_ga, _ga_*) on this domain and its parent domain. */
+function deleteGaCookies() {
+  const host = window.location.hostname
+  const domains = ['', host, `.${host}`, `.${host.split('.').slice(-2).join('.')}`]
+  for (const c of document.cookie.split('; ')) {
+    const name = c.split('=')[0]
+    if (!name.startsWith('_ga')) continue
+    for (const d of domains) {
+      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d ? `; domain=${d}` : ''}`
+    }
+  }
+}
+
 function updateConsent(granted: boolean) {
-  const value = granted ? 'granted' : 'denied'
-  if (typeof window.gtag === 'function') {
-    // Analytics only. Ad storage stays denied: the site runs no ad pixels.
-    window.gtag('consent', 'update', { analytics_storage: value })
+  if (granted) {
+    // Loads Google Analytics for the first time (defined in app/layout.tsx)
+    window.__aimmLoadGA?.()
+  } else {
+    if (typeof window.gtag === 'function') window.gtag('consent', 'update', { analytics_storage: 'denied' })
+    deleteGaCookies()
   }
 }
 
@@ -58,8 +79,9 @@ export function CookieConsent() {
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm leading-relaxed text-gray-300">
-          I use Google Analytics cookies to see which videos and pages bring people here. They stay off unless you accept.
-          Essential cookies for logging in and checkout are always on.{' '}
+          With your permission, I use Google Analytics cookies, and remember which video link you came from, to see which
+          videos and pages are useful. Nothing is stored or sent to Google unless you accept. Essential cookies for logging in
+          and checkout are always on.{' '}
           <Link href="/cookies" className="underline hover:text-white">
             Cookie policy
           </Link>

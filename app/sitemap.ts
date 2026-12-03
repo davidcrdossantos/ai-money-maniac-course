@@ -15,6 +15,7 @@ const PAGES: { path: string; priority: number; changeFrequency: 'weekly' | 'mont
   { path: '/earnings-disclaimer', priority: 0.2, changeFrequency: 'yearly' },
   { path: '/affiliate-disclosure', priority: 0.2, changeFrequency: 'yearly' },
   { path: '/cookies', priority: 0.2, changeFrequency: 'yearly' },
+  { path: '/legal-notice', priority: 0.2, changeFrequency: 'yearly' },
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {

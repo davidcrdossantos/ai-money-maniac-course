@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { CheckCircle, Loader2, XCircle, ArrowRight, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { hasAnalyticsConsent } from '@/lib/utm';
 
 function SuccessContent() {
   const searchParams = useSearchParams();
@@ -33,8 +34,11 @@ function SuccessContent() {
         const data = await response.json();
 
         if (response.ok && data.success) {
-          // GA4 purchase event, only on the first verification so refreshes don't double count
-          if (data.firstVerification && typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
+          // GA4 purchase event. GA4 de-duplicates by transaction_id; the sessionStorage flag also stops refreshes re-sending it.
+          let alreadySent = false;
+          try { alreadySent = sessionStorage.getItem(`ga_purchase_${data.transactionId}`) === '1'; } catch {}
+          if (!alreadySent && hasAnalyticsConsent() && typeof (window as any).gtag === 'function') {
+            try { sessionStorage.setItem(`ga_purchase_${data.transactionId}`, '1'); } catch {}
             (window as any).gtag('event', 'purchase', {
               transaction_id: data.transactionId,
               value: data.value,
