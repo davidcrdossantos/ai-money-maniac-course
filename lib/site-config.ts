@@ -70,16 +70,15 @@ export const siteConfig = {
   // [DAVID: confirm, and add a company name or postal address if you trade through one]
   legal: {
     // The business behind the site: David's freelance (sole trader) business in Portugal.
-    // [DAVID: Portuguese law asks for your full name as registered with Finanças]
-    operator: 'David dos Santos',
+    operator: 'David Carlos dos Santos',
     businessType: 'freelance sole trader',
     tradingName: 'AI Money Maniac',
     country: 'Portugal',
-    // [DAVID: required by EU/Portuguese e-commerce law. Business postal address (as registered with Finanças)]
+    // Left blank by David's choice (Dec 2026). Each appears on the Legal Notice, Terms and
+    // Privacy pages automatically if filled in. Portuguese e-commerce law (DL 7/2004) lists the
+    // address and NIF as required information for online sellers.
     address: '' as string,
-    // [DAVID: your NIF / VAT number (e.g. PT123456789). Required on the site if you sell online]
     taxId: '' as string,
-    // [DAVID: a contact phone number. Portuguese e-commerce law expects one alongside the email]
     phone: '' as string,
     supervisoryAuthority: 'the Comissão Nacional de Proteção de Dados (CNPD) in Portugal',
     // Date shown on all legal pages. Update when you change any of them.

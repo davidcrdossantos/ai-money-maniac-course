@@ -206,20 +206,17 @@ In Make: create a Custom webhook, then a router on `type` (`purchase` or `contac
 
 As a backup with no setup, turn on Stripe's own "Successful payments" email under Stripe Dashboard, Settings, Notifications.
 
-## Needed from David (legal)
+## Legal details
 
-Put these in `siteConfig.legal` in `lib/site-config.ts`. They appear on the Legal Notice, Terms and Privacy pages.
-1. **Full name as registered with Finanças.** Portuguese law asks for your full name; the site currently shows "David dos Santos".
-2. **Business postal address.** Required for online sellers.
-3. **NIF**, and your VAT number if you're registered for VAT.
-4. **Contact phone number.** Expected alongside email.
-5. **Contact email:** confirm `hello@aimoneymaniac.com` exists and you receive it. Otherwise change `contactEmail` in `lib/course-config.ts`.
-6. **Livro de Reclamações Eletrónico:** register your business at livroreclamacoes.pt, which is how complaints reach you. Linking to the platform alone isn't enough.
-7. **Email tool name** (`emailProviderName`) for the privacy policy.
-8. **Sponsor wording** in the affiliate disclosure (see above).
-9. **VAT on course sales (for your accountant):** selling digital courses to consumers in other EU countries can mean charging their country's VAT through OSS, depending on your Portuguese VAT regime and EU sales thresholds. Stripe Tax can calculate it if needed.
+The operator is shown as **David Carlos dos Santos**, freelance sole trader in Portugal, trading as AI Money Maniac.
+The address, NIF and phone are left out by choice. Portuguese e-commerce law (DL 7/2004) lists the address and NIF as required for online sellers, so this is a known, accepted gap. Filling in `siteConfig.legal` later adds them to every legal page automatically.
 
-Also turn on double opt-in in your email tool. It's the cleanest proof of consent for the email list.
+Still to do:
+1. **Contact email.** `hello@aimoneymaniac.com` uses Namecheap's free email forwarding (MX `eforward*.registrar-servers.com`). Check where it forwards in Namecheap: Domain List, aimoneymaniac.com, Manage, Redirect Email.
+2. **Livro de Reclamações Eletrónico.** Register your business at livroreclamacoes.pt.
+3. **`emailProviderName`** in `lib/site-config.ts`, once you've chosen the email tool.
+4. **Sponsor wording** in the affiliate disclosure.
+5. **VAT on cross-border course sales** (for your accountant).
 
 ## Still open
 
