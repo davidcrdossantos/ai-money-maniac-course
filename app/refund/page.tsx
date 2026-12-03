@@ -1,26 +1,30 @@
 import { courseConfig } from "@/lib/course-config";
+import { LegalPage } from "@/components/legal-page";
+
 export default function Refund() {
+  const email = courseConfig.contactEmail;
   return (
-    <div className="min-h-screen bg-gray-950 py-16 px-4">
-      <div className="max-w-3xl mx-auto prose prose-invert prose-sm">
-        <h1>Refund Policy</h1>
-        <p className="text-gray-500">Last updated: September 2026</p>
-        <div className="not-prose bg-green-900/20 border border-green-800/40 rounded-xl p-5 mb-8">
-          <p className="text-green-300 font-semibold text-lg mb-1">🛡️ {courseConfig.refundDays}-Day Money-Back Guarantee</p>
-          <p className="text-gray-300 text-sm leading-relaxed">
-            Not satisfied for any reason? Email us within {courseConfig.refundDays} days of purchase for a full refund.
-            No forms, no conditions, no questions asked.
-          </p>
-        </div>
-        <h2>How to request a refund</h2>
-        <p>Email <a href={`mailto:${courseConfig.contactEmail}`}>{courseConfig.contactEmail}</a> from
-          the address associated with your account. Include your order reference if you have it.
-          We process requests within two business days; refunds appear within 5–10 business days.</p>
-        <h2>After a refund</h2>
-        <p>Your course access will be removed upon processing.</p>
-        <h2>Contact</h2>
-        <p><a href={`mailto:${courseConfig.contactEmail}`}>{courseConfig.contactEmail}</a></p>
+    <LegalPage title="Refund Policy">
+      <div className="mb-8 rounded-xl border border-green-800/40 bg-green-900/20 p-5">
+        <p className="mb-1 text-lg font-semibold text-green-300">{courseConfig.refundDays}-day money-back guarantee</p>
+        <p className="!mb-0 text-sm leading-relaxed text-gray-300">
+          Not happy with the course for any reason? Email within {courseConfig.refundDays} days of purchase for a full refund. No forms
+          and no conditions.
+        </p>
       </div>
-    </div>
+
+      <h2>How to ask for a refund</h2>
+      <p>
+        Email <a href={`mailto:${email}`}>{email}</a> from the address on your account. Include your order reference if you have it.
+        Requests are processed within two business days, and the money usually reaches your account 5 to 10 business days after that,
+        depending on your bank.
+      </p>
+
+      <h2>After a refund</h2>
+      <p>Your course access is removed when the refund is processed.</p>
+
+      <h2>Contact</h2>
+      <p><a href={`mailto:${email}`}>{email}</a></p>
+    </LegalPage>
   );
 }

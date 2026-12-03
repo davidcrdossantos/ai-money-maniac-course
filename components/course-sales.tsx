@@ -5,7 +5,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { courseConfig, getActivePriceFormatted, getRegularPriceFormatted, getPricingNote, isOfferActive } from '@/lib/course-config'
 import { modules, getTotalLessonCount, getPathFocusLabel } from '@/lib/course-data'
 import { COURSE_MODE, siteConfig, learningPaths, getPath, getLastUpdatedLabel } from '@/lib/site-config'
@@ -58,6 +58,13 @@ const faqs = [
 export function CourseSales() {
   const [openModule, setOpenModule] = useState<string | null>(null)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
+  const [checkoutNotice, setCheckoutNotice] = useState<'cancelled' | 'error' | null>(null)
+
+  // Set by /api/checkout when someone comes back from Stripe without paying, or checkout fails
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get('checkout')
+    if (v === 'cancelled' || v === 'error') setCheckoutNotice(v)
+  }, [])
 
   const live = COURSE_MODE === 'live'
   const activePrice = getActivePriceFormatted()
@@ -335,6 +342,13 @@ export function CourseSales() {
       {live ? (
         <section id="pricing" className="border-y border-gray-800 bg-gray-900/50">
           <div className="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6">
+            {checkoutNotice && (
+              <div role="status" className="mb-8 rounded-xl border border-orange-500/40 bg-orange-500/10 p-4 text-sm text-orange-200">
+                {checkoutNotice === 'cancelled'
+                  ? 'Checkout was cancelled, so you have not been charged. Your account is saved, so you can pick up where you left off.'
+                  : `Something went wrong starting checkout. Please try again, or email ${courseConfig.contactEmail}.`}
+              </div>
+            )}
             <h2 className="mb-3 text-3xl font-bold text-white">One-time price</h2>
             <p className="mb-10 text-gray-400">Lifetime access. Future curriculum updates included.</p>
             <div className="rounded-2xl border border-gray-700 bg-gray-900 p-8">

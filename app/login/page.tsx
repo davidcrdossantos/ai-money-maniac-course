@@ -1,14 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Mail, Lock, Loader2, Zap, ArrowRight } from "lucide-react";
 
+// Only allow same-site relative paths as a post-login destination
+function safeCallback(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/dashboard";
+  return raw;
+}
+
 export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = safeCallback(searchParams.get("callbackUrl"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -29,8 +45,11 @@ export default function LoginPage() {
 
       if (result?.error) {
         setError("Invalid email or password");
+      } else if (callbackUrl.startsWith("/api/")) {
+        // API routes (e.g. /api/checkout) redirect onwards, so use a full navigation
+        window.location.href = callbackUrl;
       } else {
-        router.replace("/dashboard");
+        router.replace(callbackUrl);
       }
     } catch (err) {
       setError("Something went wrong. Please try again.");
@@ -43,7 +62,7 @@ export default function LoginPage() {
     setGoogleLoading(true);
     setError("");
     try {
-      await signIn("google", { redirect: true, callbackUrl: "/dashboard" });
+      await signIn("google", { redirect: true, callbackUrl });
     } catch (err) {
       setError("Something went wrong with Google sign-in.");
       setGoogleLoading(false);

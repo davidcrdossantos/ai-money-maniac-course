@@ -5,6 +5,7 @@ import { Providers } from "@/components/providers";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { UtmCapture } from "@/components/utm-capture";
+import { CookieConsent } from "@/components/cookie-consent";
 import { courseConfig } from "@/lib/course-config";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -51,14 +52,26 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <head>
         <script src="https://apps.abacus.ai/chatllm/appllm-lib.js"></script>
-        {/* Google Analytics */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-4MDV9WWY12"></script>
+        {/* Google Analytics with Consent Mode v2: everything denied until the visitor accepts (components/cookie-consent.tsx) */}
         <script dangerouslySetInnerHTML={{ __html: `
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
+          gtag('consent', 'default', {
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+            analytics_storage: 'denied',
+            wait_for_update: 500
+          });
+          try {
+            if (localStorage.getItem('aimm_consent') === 'granted') {
+              gtag('consent', 'update', { analytics_storage: 'granted' });
+            }
+          } catch (e) {}
           gtag('js', new Date());
           gtag('config', 'G-4MDV9WWY12');
         `}} />
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-4MDV9WWY12"></script>
       </head>
       <body className={`${inter.className} bg-gray-900 text-white antialiased`}>
         <Providers>
@@ -68,6 +81,7 @@ export default function RootLayout({
             <main className="flex-1 pt-16">{children}</main>
             <Footer />
           </div>
+          <CookieConsent />
         </Providers>
       </body>
     </html>

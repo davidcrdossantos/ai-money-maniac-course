@@ -21,7 +21,10 @@ export default function SignupPage() {
     if (status === "authenticated") {
       fetch("/api/user/purchase-status")
         .then(r => r.json())
-        .then(data => router.replace(data.hasPurchased ? "/dashboard" : "/api/checkout"))
+        .then(data => {
+          if (data.hasPurchased) router.replace("/dashboard");
+          else window.location.href = "/api/checkout";
+        })
         .catch(() => router.replace("/dashboard"));
     }
   }, [status, router]);
@@ -31,16 +34,18 @@ export default function SignupPage() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/auth/register", {
+      const res = await fetch("/api/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password }),
       });
       const data = await res.json();
+      if (res.status === 409) { setError("You already have an account with this email. Log in instead and you will go straight to payment."); setLoading(false); return; }
       if (!res.ok) { setError(data.error ?? "Something went wrong. Please try again."); setLoading(false); return; }
       const result = await signIn("credentials", { email, password, redirect: false });
       if (result?.error) { setError("Account created but sign-in failed. Please try logging in."); setLoading(false); return; }
-      router.push("/api/checkout");
+      // Full navigation (not router.push) so the browser follows the redirect to Stripe
+      window.location.href = "/api/checkout";
     } catch {
       setError("An unexpected error occurred. Please try again.");
       setLoading(false);
@@ -142,7 +147,7 @@ export default function SignupPage() {
             </p>
             <p className="text-gray-600 text-xs text-center mt-2">
               Already have an account?{" "}
-              <Link href="/login" className="text-green-400 hover:text-green-300">Log in</Link>
+              <Link href="/login?callbackUrl=/api/checkout" className="text-green-400 hover:text-green-300">Log in</Link>
             </p>
           </div>
 

@@ -12,6 +12,9 @@ const PAGES: { path: string; priority: number; changeFrequency: 'weekly' | 'mont
   { path: '/terms', priority: 0.2, changeFrequency: 'yearly' },
   { path: '/privacy', priority: 0.2, changeFrequency: 'yearly' },
   { path: '/refund', priority: 0.2, changeFrequency: 'yearly' },
+  { path: '/earnings-disclaimer', priority: 0.2, changeFrequency: 'yearly' },
+  { path: '/affiliate-disclosure', priority: 0.2, changeFrequency: 'yearly' },
+  { path: '/cookies', priority: 0.2, changeFrequency: 'yearly' },
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {

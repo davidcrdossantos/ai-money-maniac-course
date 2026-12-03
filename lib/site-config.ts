@@ -65,6 +65,19 @@ export const siteConfig = {
   // https://www.youtube-nocookie.com/embed/VIDEO_ID
   sampleLessonEmbedUrl: '',
 
+  // ── Legal ───────────────────────────────────────────────────────────────
+  // Who runs the site, as shown on the privacy policy and terms.
+  // [DAVID: confirm, and add a company name or postal address if you trade through one]
+  legal: {
+    operator: 'David dos Santos, trading as AI Money Maniac',
+    country: 'Portugal',
+    supervisoryAuthority: 'the Comissão Nacional de Proteção de Dados (CNPD) in Portugal',
+    // Date shown on all legal pages. Update when you change any of them.
+    lastUpdated: 'December 3, 2026',
+    // Name of the email tool, for the privacy policy. [DAVID: e.g. 'Kit', 'MailerLite']
+    emailProviderName: 'our email marketing provider',
+  },
+
   // ── Instructor photo ────────────────────────────────────────────────────
   // [DAVID: add your photo at /public/david.jpg]
   instructorPhoto: '/david.jpg',

@@ -57,32 +57,29 @@ export async function POST(request: NextRequest) {
             break;
           }
 
-          // Update existing purchase record
-          await prisma.purchase.updateMany({
+          // Idempotent: one Purchase row per Stripe session, safe if Stripe retries the event
+          const md = session.metadata ?? {};
+          await prisma.purchase.upsert({
             where: { stripeSessionId: session.id },
-            data: {
+            update: {
               status: 'completed',
               stripePaymentId: session.payment_intent as string,
             },
+            create: {
+              userId,
+              stripeSessionId: session.id,
+              stripePaymentId: session.payment_intent as string,
+              amount: session.amount_total ?? 0,
+              currency: session.currency ?? 'usd',
+              status: 'completed',
+              utmSource: md.utmSource,
+              utmMedium: md.utmMedium,
+              utmCampaign: md.utmCampaign,
+              utmContent: md.utmContent,
+              utmTerm: md.utmTerm,
+              landingPage: md.landingPage,
+            },
           });
-
-          // Create purchase record if it doesn't exist (edge case)
-          const existingPurchase = await prisma.purchase.findFirst({
-            where: { stripeSessionId: session.id },
-          });
-
-          if (!existingPurchase) {
-            await prisma.purchase.create({
-              data: {
-                userId,
-                stripeSessionId: session.id,
-                stripePaymentId: session.payment_intent as string,
-                amount: session.amount_total ?? 999,
-                currency: session.currency ?? 'usd',
-                status: 'completed',
-              },
-            });
-          }
 
           // Unlock course access
           await prisma.user.update({

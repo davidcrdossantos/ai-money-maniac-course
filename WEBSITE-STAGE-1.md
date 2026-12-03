@@ -104,14 +104,79 @@ Existing buyers can log in and use the course in either mode. `/signup` still wo
 
 Sessions per video come from GA4's own session source/medium/campaign and content dimensions, from the same UTM links.
 
-## Found in the repo, not changed (needs your decision)
+## Before you deploy: database update (required)
 
-1. **Stripe charges $9.99.** `lib/stripe.ts` has `COURSE_PRICE = 999`, while the site says $97.
-2. **The signup to checkout flow looks broken.** `app/signup/page.tsx` posts to `/api/auth/register`, which doesn't exist (the route is `/api/signup`), then sends the browser to `GET /api/checkout`, which only accepts POST. `/pricing` has the only working checkout button, and its copy is stale ("6 modules, 43+ lessons"). It's now noindexed and out of the nav.
-3. **Missing legal pages.** `/earnings-disclaimer`, `/affiliate-disclosure` and a cookie policy are linked in the footer but don't exist in this repo. There's also no GA consent mode, though the privacy policy says analytics run "with your consent".
-4. **The privacy policy doesn't mention the email list** or your email provider. Update it before collecting sign-ups.
-5. **The contact form goes nowhere.** `app/api/contact/route.ts` only logs messages to the server console.
-6. **Leftover Abacus script.** `app/layout.tsx` loads `https://apps.abacus.ai/chatllm/appllm-lib.js` on every page, a leftover from the original builder. Removing it would speed up the site. Left in place pending your OK.
-7. **Lesson-page preview flags aren't honoured.** Non-buyers can't open "free preview" lessons, so I removed the FAQ claim that they can.
+`User` and `Purchase` now have optional attribution fields (`utmSource`, `utmMedium`, `utmCampaign`, `utmContent`, `utmTerm`, `landingPage`). All are nullable, so no existing data changes. The repo has no migrations folder, so push the schema to Neon:
 
-The live site may be running a newer local copy that never reached GitHub. If so, merge these changes into that copy rather than this one.
+```
+DATABASE_URL="<your Neon production URL>" npx prisma db push
+```
+
+Run this **before** the deploy goes live. Otherwise signup and checkout will fail, because they write the new columns.
+
+## Fixes in the second commit (Stripe, login, UTM, legal)
+
+**Stripe**
+- `lib/stripe.ts`: the price now comes from `course-config.ts` through `getCoursePriceCents()` ($97 now; it was hardcoded at $9.99). The product name and description come from config too.
+- `app/api/checkout/route.ts`:
+  - accepts GET (redirects straight to Stripe) as well as POST;
+  - logged-out visitors go to `/signup`, buyers go to `/dashboard`;
+  - waitlist mode refuses checkout;
+  - cancel returns to `/course?checkout=cancelled`, which shows a notice;
+  - UTMs go into Stripe metadata and the `Purchase` row.
+- `app/api/webhook/stripe/route.ts`: upserts the `Purchase` by `stripeSessionId`, so retried events are safe. Removed the $9.99 fallback amount.
+- `app/api/checkout/verify/route.ts`:
+  - checks the Stripe session belongs to the logged-in user;
+  - the notification email shows the real amount;
+  - returns data for a GA4 `purchase` event.
+- `/purchase/success` fires GA4 `purchase` (transaction ID, value, currency) once per order. Mark `purchase` as a key event in GA4.
+- `/pricing` (stale copy) now redirects to `/course#pricing`, so old links still work.
+
+**Login and signup**
+- `/signup` posts to `/api/signup` (it was posting to a route that doesn't exist), then does a full navigation to `/api/checkout`, so the redirect to Stripe works.
+- An existing email gets "Log in instead" (409), and the login link carries `callbackUrl=/api/checkout`, so the person goes straight to payment.
+- `/login` honours `callbackUrl` for email and Google sign-in (same-site paths only).
+- Emails are matched case-insensitively at signup and login, and saved in lower case.
+- Server-side validation: valid email and a password of at least 8 characters.
+
+**UTM**
+- `/api/signup` saves first-touch UTMs on the `User` from the `aimm_utm_first` cookie.
+- Google sign-ups get them backfilled at checkout.
+- Each `Purchase` gets last-touch UTMs.
+
+**Legal and consent**
+- New pages: `/earnings-disclaimer`, `/affiliate-disclosure` and `/cookies`. They're linked in the footer and listed in the sitemap.
+- `/privacy`, `/terms` and `/refund` are rewritten with a shared `LegalPage` layout. The old `prose` classes did nothing because the typography plugin isn't installed.
+- The privacy policy now covers:
+  - the email list and attribution data;
+  - legal bases;
+  - providers (Vercel, not Netlify);
+  - transfers;
+  - retention;
+  - GDPR rights and the CNPD.
+- Google Consent Mode v2 is set in `app/layout.tsx`: everything is denied by default and updated from the banner choice. The cookie banner is in `components/cookie-consent.tsx`, with Accept and Reject given equal weight and a "Cookie settings" link in the footer.
+- UTM cookies last only for the browser session until analytics consent, then 90 days.
+
+### Check these legal points yourself (I'm not a lawyer)
+
+- `siteConfig.legal` in `lib/site-config.ts`: the operator name, whether to add a company or address, and `emailProviderName`.
+- The affiliate disclosure says "A sponsor pays for the feature, not the opinion" and "I recommend tools I have used myself". These must match your sponsor contracts. Your own rule is no negative verdicts on current sponsors, which a reader could see as conflicting with "not the opinion". Either soften that line or add the honest-verdict clause to contracts first.
+- Setting the session-only UTM cookie before consent is a judgement call under EU cookie rules. The strictest reading would wait for consent.
+
+## Still open
+
+1. **The contact form goes nowhere.** `app/api/contact/route.ts` only logs messages.
+2. **Leftover Abacus script.** `app/layout.tsx` still loads `apps.abacus.ai/chatllm/appllm-lib.js`. The purchase notification email also goes through an Abacus API (`ABACUSAI_API_KEY`), so check you still receive those emails.
+3. **Lesson preview flags aren't honoured.** Non-buyers can't open "free preview" lessons.
+4. **Newer local copy.** If one exists, merge these changes into it rather than this one.
+
+## Deploy checklist
+
+1. Run `npx prisma db push` against production (see above).
+2. In Vercel, set:
+   - `EMAIL_PROVIDER` and its keys;
+   - `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` (check they're already there);
+   - `NEXTAUTH_URL=https://www.aimoneymaniac.com` (or your canonical domain).
+3. In Stripe, set the webhook endpoint `https://<domain>/api/webhook/stripe` with events `checkout.session.completed` and `checkout.session.expired`.
+4. Push, then do one test purchase with a Stripe test key, or a live purchase you refund.
+5. In GA4, mark `generate_lead` and `purchase` as key events.

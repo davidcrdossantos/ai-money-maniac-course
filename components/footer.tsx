@@ -2,6 +2,7 @@ import Link from "next/link";
 import { courseConfig } from "@/lib/course-config";
 import { getLastUpdatedLabel } from "@/lib/site-config";
 import { FooterSignup } from "@/components/footer-signup";
+import { CookieSettingsLink } from "@/components/cookie-consent";
 
 // The one site footer (rendered by app/layout.tsx). The free kit comes first; the course link sits below it.
 export function Footer() {
@@ -49,11 +50,15 @@ export function Footer() {
                 { label: "Refund Policy", href: "/refund" },
                 { label: "Earnings Disclaimer", href: "/earnings-disclaimer" },
                 { label: "Affiliate Disclosure", href: "/affiliate-disclosure" },
+                { label: "Cookie Policy", href: "/cookies" },
               ].map(l => (
                 <li key={l.href}>
                   <Link href={l.href} className="text-gray-500 hover:text-gray-300 text-sm transition-colors">{l.label}</Link>
                 </li>
               ))}
+              <li>
+                <CookieSettingsLink className="text-gray-500 hover:text-gray-300 text-sm transition-colors" />
+              </li>
             </ul>
           </div>
         </div>

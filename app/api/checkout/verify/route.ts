@@ -4,7 +4,7 @@ import { authOptions } from '@/lib/auth-options';
 import { stripe } from '@/lib/stripe';
 import { prisma } from '@/lib/db';
 
-async function sendPurchaseNotification(customerEmail: string, customerName: string) {
+async function sendPurchaseNotification(customerEmail: string, customerName: string, amountLabel: string) {
   try {
     const appUrl = process.env.NEXTAUTH_URL || '';
     const appName = appUrl ? new URL(appUrl).hostname.split('.')[0] : 'AI Money Maniac';
@@ -18,7 +18,7 @@ async function sendPurchaseNotification(customerEmail: string, customerName: str
           <p style="margin: 10px 0; font-size: 18px;"><strong>A new student has purchased the AI Money Maniac Course!</strong></p>
           <p style="margin: 10px 0;"><strong>Customer Name:</strong> ${customerName || 'Not provided'}</p>
           <p style="margin: 10px 0;"><strong>Customer Email:</strong> <a href="mailto:${customerEmail}">${customerEmail}</a></p>
-          <p style="margin: 10px 0;"><strong>Amount:</strong> $97.00 USD</p>
+          <p style="margin: 10px 0;"><strong>Amount:</strong> ${amountLabel}</p>
         </div>
         <p style="color: #666; font-size: 12px;">
           Purchase completed at: ${new Date().toLocaleString()}
@@ -77,12 +77,18 @@ export async function POST(request: NextRequest) {
     }
 
     const userId = checkoutSession.metadata?.userId;
+    const sessionUserId = (session.user as any).id;
 
     if (!userId) {
       return NextResponse.json(
         { error: 'User ID not found in session metadata' },
         { status: 400 }
       );
+    }
+
+    // The Stripe session must belong to the logged-in user
+    if (sessionUserId && userId !== sessionUserId) {
+      return NextResponse.json({ error: 'This payment belongs to a different account' }, { status: 403 });
     }
 
     // Check if already processed
@@ -113,14 +119,20 @@ export async function POST(request: NextRequest) {
     });
 
     // Send email notification to admin
+    const amountLabel = `${((checkoutSession.amount_total ?? 0) / 100).toFixed(2)} ${(checkoutSession.currency ?? 'usd').toUpperCase()}`;
     await sendPurchaseNotification(
       session.user.email,
-      session.user.name || ''
+      session.user.name || '',
+      amountLabel
     );
 
     return NextResponse.json({ 
       success: true,
-      message: 'Payment verified and course access granted'
+      message: 'Payment verified and course access granted',
+      transactionId: checkoutSession.id,
+      value: (checkoutSession.amount_total ?? 0) / 100,
+      currency: (checkoutSession.currency ?? 'usd').toUpperCase(),
+      firstVerification: true,
     });
   } catch (error: any) {
     console.error('Verification error:', error);

@@ -4,6 +4,10 @@
 //   first-touch: the first tagged link this browser ever arrived from (never overwritten)
 //   last-touch:  the most recent tagged link (overwritten on every tagged visit)
 // The signup sends last-touch as utm_* and first-touch as first_utm_*.
+//
+// Consent: until the visitor accepts analytics cookies, attribution is kept only for the
+// current browser session (sessionStorage + a session cookie that expires when the browser
+// closes). After they accept, it is saved for 90 days. See components/cookie-consent.tsx.
 
 export const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const
 export type UtmKey = (typeof UTM_KEYS)[number]
@@ -19,26 +23,39 @@ function readCookie(name: string): string | null {
   return match ? decodeURIComponent(match.split('=').slice(1).join('=')) : null
 }
 
-function writeCookie(name: string, value: string) {
+export const CONSENT_KEY = 'aimm_consent'
+
+export function hasAnalyticsConsent(): boolean {
+  try {
+    return window.localStorage.getItem(CONSENT_KEY) === 'granted'
+  } catch {
+    return false
+  }
+}
+
+function writeCookie(name: string, value: string, persistent: boolean) {
   if (typeof document === 'undefined') return
-  const expires = new Date(Date.now() + COOKIE_DAYS * 864e5).toUTCString()
-  document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`
+  const expires = persistent ? `; expires=${new Date(Date.now() + COOKIE_DAYS * 864e5).toUTCString()}` : ''
+  const secure = window.location.protocol === 'https:' ? '; Secure' : ''
+  document.cookie = `${name}=${encodeURIComponent(value)}${expires}; path=/; SameSite=Lax${secure}`
 }
 
 function store(key: string, value: UtmParams) {
   const json = JSON.stringify(value)
+  const persistent = hasAnalyticsConsent()
   try {
-    window.localStorage.setItem(key, json)
+    if (persistent) window.localStorage.setItem(key, json)
+    else window.sessionStorage.setItem(key, json)
   } catch {
     /* storage blocked: cookie below still works */
   }
-  writeCookie(key, json)
+  writeCookie(key, json, persistent)
 }
 
 function load(key: string): UtmParams {
   let raw: string | null = null
   try {
-    raw = window.localStorage.getItem(key)
+    raw = window.localStorage.getItem(key) ?? window.sessionStorage.getItem(key)
   } catch {
     raw = null
   }
@@ -76,4 +93,32 @@ export function getAttribution(): Record<string, string> {
   for (const [k, v] of Object.entries(last)) if (v) out[k] = v
   for (const [k, v] of Object.entries(first)) if (v) out[`first_${k}`] = v
   return out
+}
+
+/** Called when the visitor accepts analytics cookies: keep this session's attribution for 90 days. */
+export function persistUtmAfterConsent() {
+  for (const key of [FIRST_KEY, LAST_KEY]) {
+    const value = load(key)
+    if (Object.keys(value).length > 0) store(key, value)
+  }
+}
+
+/** Called when the visitor rejects analytics cookies: drop any long-lived copies. */
+export function clearPersistentUtm() {
+  for (const key of [FIRST_KEY, LAST_KEY]) {
+    const value = load(key)
+    try {
+      window.localStorage.removeItem(key)
+    } catch {
+      /* ignore */
+    }
+    if (Object.keys(value).length > 0) {
+      try {
+        window.sessionStorage.setItem(key, JSON.stringify(value))
+      } catch {
+        /* ignore */
+      }
+      writeCookie(key, JSON.stringify(value), false)
+    }
+  }
 }
