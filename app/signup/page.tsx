@@ -181,7 +181,7 @@ export default function SignupPage() {
               <div>
                 <p className="text-white font-semibold text-sm mb-1">{courseConfig.refundDays}-Day Money-Back Guarantee</p>
                 <p className="text-gray-400 text-xs leading-relaxed">
-                  Not for you? Email us within {courseConfig.refundDays} days for a full refund — no questions asked.
+                  Not for you? Email us within {courseConfig.refundDays} days for a full refund.
                 </p>
               </div>
             </div>

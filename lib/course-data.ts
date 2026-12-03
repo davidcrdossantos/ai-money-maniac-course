@@ -2,6 +2,8 @@
 // AI Income Lab – 9 modules from the AI Income Lab Course Build Brief
 // Last updated: September 2026
 
+import type { PathId } from './site-config'
+
 export interface Lesson {
   id: string
   title: string
@@ -20,7 +22,11 @@ export interface Module {
   icon: string
   lessons: Lesson[]
   projectDeliverable: string
-  track?: 'all' | 'creative' | 'services' | 'products' // which learning track this suits best
+  // Which learning paths this module belongs to. Core modules belong to all three.
+  // The first path listed is the module's home path (used for its color tag).
+  // Path names live in lib/site-config.ts (AI Content, AI Services, AI Products).
+  core?: boolean
+  paths: PathId[]
 }
 
 export const modules: Module[] = [
@@ -32,7 +38,8 @@ export const modules: Module[] = [
     outcome:
       'Understand how modern AI works, use it competently and choose a customer problem worth solving.',
     icon: '🧠',
-    track: 'all',
+    core: true,
+    paths: ['content', 'services', 'products'],
     projectDeliverable:
       'An AI workspace, three reusable task briefs, a sourced market snapshot and one testable offer.',
     lessons: [
@@ -50,7 +57,7 @@ export const modules: Module[] = [
         id: '1-2',
         title: 'Build Your AI Workspace',
         description:
-          'Set up a general assistant with reusable project instructions, organised source files and a simple output library. Learn to separate public information, private business material and credentials safely.',
+          'Set up a general assistant with reusable project instructions, organized source files and a simple output library. Learn to separate public information, private business material and credentials safely.',
         duration: '14 min',
         practiceTime: '30 min',
         resourcesIncluded: ['Workspace setup checklist', 'Folder structure template'],
@@ -86,7 +93,7 @@ export const modules: Module[] = [
         id: '1-6',
         title: 'Where the Money Comes From',
         description:
-          'Compare services, retainers, downloadable products, software subscriptions, licensing and audience monetisation. Connect each to a customer, a problem, a deliverable and a distribution channel. Distinguish revenue, profit and cash received.',
+          'Compare services, retainers, downloadable products, software subscriptions, licensing and audience monetization. Connect each to a customer, a problem, a deliverable and a distribution channel. Distinguish revenue, profit and cash received.',
         duration: '12 min',
         practiceTime: '15 min',
         resourcesIncluded: ['Revenue model comparison worksheet'],
@@ -119,7 +126,7 @@ export const modules: Module[] = [
     outcome:
       'Produce and package professional content and advertising assets for a specific business niche.',
     icon: '🎨',
-    track: 'creative',
+    paths: ['content'],
     projectDeliverable:
       'A campaign pack for a fictional or consenting business: six finished images, three short videos, accompanying copy and a presentation explaining the creative choices.',
     lessons: [
@@ -137,7 +144,7 @@ export const modules: Module[] = [
         id: '2-2',
         title: 'Extract a Usable Brand System',
         description:
-          'Create a voice guide, visual references, colour rules and claim restrictions from approved materials. Demonstrate how to preserve a client\'s actual product details and brand identity.',
+          'Create a voice guide, visual references, color rules and claim restrictions from approved materials. Demonstrate how to preserve a client\'s actual product details and brand identity.',
         duration: '12 min',
         practiceTime: '30 min',
         resourcesIncluded: ['Brand extraction template', 'Voice guide worksheet'],
@@ -162,9 +169,9 @@ export const modules: Module[] = [
       },
       {
         id: '2-5',
-        title: 'Voice, Presenters and Localisation',
+        title: 'Voice, Presenters and Localization',
         description:
-          'Use licensed synthetic voice or a consenting speaker\'s authorised voice. Cover pronunciation, timing, subtitle correction and translation review. Learn how to label fictional presenters and avoid fake endorsements.',
+          'Use licensed synthetic voice or a consenting speaker\'s authorized voice. Cover pronunciation, timing, subtitle correction and translation review. Learn how to label fictional presenters and avoid fake endorsements.',
         duration: '12 min',
         practiceTime: '30 min',
         resourcesIncluded: ['Voice brief template', 'Subtitle review checklist'],
@@ -173,7 +180,7 @@ export const modules: Module[] = [
         id: '2-6',
         title: 'Turn One Source Into a Content Package',
         description:
-          'Convert an authorised long video into short clips, captions, a newsletter draft and an article outline. Preserve the speaker\'s meaning and build a human review process into the workflow.',
+          'Convert an authorized long video into short clips, captions, a newsletter draft and an article outline. Preserve the speaker\'s meaning and build a human review process into the workflow.',
         duration: '13 min',
         practiceTime: '45 min',
         resourcesIncluded: ['Repurposing workflow', 'Content package template'],
@@ -206,7 +213,7 @@ export const modules: Module[] = [
     outcome:
       'Design, validate and launch an original digital product with a defined audience and distribution plan.',
     icon: '📦',
-    track: 'products',
+    paths: ['products', 'content'],
     projectDeliverable:
       'One complete product, sample version, sales page, onboarding guide and launch experiment.',
     lessons: [
@@ -293,7 +300,7 @@ export const modules: Module[] = [
     outcome:
       'Build, test and deliver a functioning website or small business application from a written brief.',
     icon: '💻',
-    track: 'services',
+    paths: ['services'],
     projectDeliverable:
       'A deployed demonstration site with one functioning business tool, a recorded walkthrough and a handover pack.',
     lessons: [
@@ -356,7 +363,7 @@ export const modules: Module[] = [
         id: '4-7',
         title: 'Test and Publish Properly',
         description:
-          'Check mobile behaviour, forms, calculations, access controls, secret handling, performance and analytics. Cover hosting, domains, backups, error monitoring and rollback.',
+          'Check mobile behavior, forms, calculations, access controls, secret handling, performance and analytics. Cover hosting, domains, backups, error monitoring and rollback.',
         duration: '14 min',
         practiceTime: '60 min',
         resourcesIncluded: ['Launch QA checklist', 'Hosting setup guide'],
@@ -380,7 +387,7 @@ export const modules: Module[] = [
     outcome:
       'Research suitable prospects and build a measurable system that delivers an agreed type of lead to a business.',
     icon: '🎯',
-    track: 'services',
+    paths: ['services'],
     projectDeliverable:
       'A 30-company prospect dataset with evidence fields and verification status, a draft outreach sequence, an inbound landing page and a lead-delivery dashboard.',
     lessons: [
@@ -423,12 +430,12 @@ export const modules: Module[] = [
       },
       {
         id: '5-5',
-        title: 'Create Evidence-Based Personalisation',
+        title: 'Create Evidence-Based Personalization',
         description:
-          'Use AI to draft concise messages from verifiable business facts. Link each personalised claim to evidence. Build three-message sequences with reply classification and human review before external sends.',
+          'Use AI to draft concise messages from verifiable business facts. Link each personalized claim to evidence. Build three-message sequences with reply classification and human review before external sends.',
         duration: '13 min',
         practiceTime: '45 min',
-        resourcesIncluded: ['Outreach sequence templates', 'Personalisation evidence log'],
+        resourcesIncluded: ['Outreach sequence templates', 'Personalization evidence log'],
       },
       {
         id: '5-6',
@@ -467,7 +474,7 @@ export const modules: Module[] = [
     outcome:
       'Build a conversational assistant that answers approved questions, captures enquiries and hands off reliably.',
     icon: '🤖',
-    track: 'services',
+    paths: ['services'],
     projectDeliverable:
       'A working inbound assistant with an approved knowledge base, one booking or CRM integration, a human escalation path and a test report.',
     lessons: [
@@ -485,16 +492,16 @@ export const modules: Module[] = [
         id: '6-2',
         title: 'Build a Trustworthy Knowledge Base',
         description:
-          'Organise approved FAQs, service descriptions, policies and escalation instructions. Understand retrieval-augmented generation in plain English, including the risks of stale information and conflicting sources.',
+          'Organize approved FAQs, service descriptions, policies and escalation instructions. Understand retrieval-augmented generation in plain English, including the risks of stale information and conflicting sources.',
         duration: '13 min',
         practiceTime: '45 min',
-        resourcesIncluded: ['Knowledge base template', 'FAQ organisation guide'],
+        resourcesIncluded: ['Knowledge base template', 'FAQ organization guide'],
       },
       {
         id: '6-3',
         title: 'Design the Conversation',
         description:
-          'Create openings, qualification questions, clarifications, refusal boundaries, recovery messages and human handoffs. Teach the assistant to recognise uncertainty rather than invent an answer.',
+          'Create openings, qualification questions, clarifications, refusal boundaries, recovery messages and human handoffs. Teach the assistant to recognize uncertainty rather than invent an answer.',
         duration: '14 min',
         practiceTime: '45 min',
         resourcesIncluded: ['Conversation map template', 'Dialogue design guide'],
@@ -554,9 +561,9 @@ export const modules: Module[] = [
     outcome:
       'Design, build and evaluate a multi-step agent system with tools, state, specialist roles and controlled external actions.',
     icon: '⚙️',
-    track: 'services',
+    paths: ['services', 'products'],
     projectDeliverable:
-      'An AI operations desk that receives a synthetic enquiry, validates fields, researches authorised sources, retrieves approved services, scores fit, drafts a proposal and queues it for review.',
+      'An AI operations desk that receives a synthetic enquiry, validates fields, researches authorized sources, retrieves approved services, scores fit, drafts a proposal and queues it for review.',
     lessons: [
       {
         id: '7-1',
@@ -626,7 +633,7 @@ export const modules: Module[] = [
         id: '7-8',
         title: 'Evaluate, Deploy and Sell',
         description:
-          'Create a labelled test set covering normal and adversarial cases. Measure completion, factual grounding, unsupported actions, latency and cost per successful task. Produce an installation, training and maintenance offer tied to a business bottleneck.',
+          'Create a labeled test set covering normal and adversarial cases. Measure completion, factual grounding, unsupported actions, latency and cost per successful task. Produce an installation, training and maintenance offer tied to a business bottleneck.',
         duration: '13 min',
         practiceTime: '60 min',
         resourcesIncluded: ['30-test evaluation dataset', 'Service offer template'],
@@ -641,7 +648,7 @@ export const modules: Module[] = [
     outcome:
       'Convert one repeated customer task into a small subscription product with real operating economics.',
     icon: '🚀',
-    track: 'products',
+    paths: ['products'],
     projectDeliverable:
       'A working beta application with one valuable AI feature, test billing, usage limits, monitoring and feedback from prospective users.',
     lessons: [
@@ -686,7 +693,7 @@ export const modules: Module[] = [
         id: '8-5',
         title: 'Add Accounts and Customer Isolation',
         description:
-          'Implement authentication, authorisation, tenant separation and secure file handling. Test that one customer cannot access another customer\'s content. Use maintained authentication and payment services rather than inventing them.',
+          'Implement authentication, authorization, tenant separation and secure file handling. Test that one customer cannot access another customer\'s content. Use maintained authentication and payment services rather than inventing them.',
         duration: '14 min',
         practiceTime: '90 min',
         resourcesIncluded: ['Security checklist', 'Tenant isolation test plan'],
@@ -728,7 +735,8 @@ export const modules: Module[] = [
     outcome:
       'Launch one chosen offer with a repeatable sales process, clear delivery scope and financial controls.',
     icon: '💰',
-    track: 'all',
+    core: true,
+    paths: ['content', 'services', 'products'],
     projectDeliverable:
       'One chosen commercial offer, working demonstration, customer profile, pricing model, outreach assets, proposal, delivery SOP and results dashboard.',
     lessons: [
@@ -832,3 +840,15 @@ export function getModuleCount(): number {
 // Keep them in sync with the exports above.
 export const courseModules = modules
 export const getTotalLessons = getTotalLessonCount
+
+/** Modules that belong to a path, in course order (core modules included). */
+export function getModulesForPath(path: PathId): Module[] {
+  return modules.filter(m => m.paths.includes(path))
+}
+
+/** e.g. "Modules 2, 3 and 9" for a path's focus line (core Module 1 omitted). */
+export function getPathFocusLabel(path: PathId): string {
+  const nums = getModulesForPath(path).filter(m => m.id !== '1').map(m => m.id)
+  if (nums.length <= 1) return `Module ${nums.join('')}`
+  return `Modules ${nums.slice(0, -1).join(', ')} and ${nums[nums.length - 1]}`
+}

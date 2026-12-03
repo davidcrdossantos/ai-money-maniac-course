@@ -1,0 +1,117 @@
+# Website Stage 1: email-first test
+
+Shipped on branch `stage-1-email-first`. Stage 2 is not started.
+
+## What changed
+
+| Area | Files | Change |
+|---|---|---|
+| Config | `lib/site-config.ts` (new) | `COURSE_MODE` flag, single `lastUpdated` date, kit contents, placeholder video URLs, the three paths (AI Content, AI Services, AI Products) |
+| Email opt-in | `lib/email-provider.ts`, `app/api/subscribe/route.ts` (new) | Provider-agnostic sign-up: webhook, Kit or MailerLite. Validation, honeypot, too-fast-submit trap |
+| UTM tracking | `lib/utm.ts`, `components/utm-capture.tsx` (new) | Saves utm_* on any landing page (localStorage and 90-day cookie). Sends last-touch as `utm_*`, first-touch as `first_utm_*` |
+| Forms | `components/signup-form.tsx`, `kit-signup-box.tsx`, `footer-signup.tsx` (new) | Full and compact form. Fires GA4 `generate_lead` (kit) or `join_waitlist` (course) with UTMs. Hidden UTM fields |
+| Homepage | `app/page.tsx` | Email-first: hero, kit preview, sign-up below hero, kit contents, "How I test", mid-page sign-up, small "Want to go deeper?" course block. Own nav, banner and duplicate footer removed |
+| Free kit | `app/free-kit/page.tsx`, `app/free-kit/thanks/page.tsx` (new) | Landing page and thank-you page (noindex) with next video |
+| Course | `components/course-sales.tsx` (new), `app/course/page.tsx` | Sales page moved to `/course`. Buyers still see their modules. Non-buyers and logged-out visitors see the sales page (live) or waitlist (waitlist). Sample lesson slot and sprint explainer in live mode |
+| Paywall | `components/paywall.tsx` | Removed hardcoded "$9.99" and "6 modules"; reads price and counts from config |
+| Nav and footer | `components/header.tsx`, `components/footer.tsx` | Home, Course, About, Contact, Log in, plus a highlighted "Get the free kit" button. One footer, kit sign-up first, no course button |
+| About | `app/about/page.tsx` | "Get Started Free" removed. False "case studies" and "Community" claims removed. Kit sign-up added. Full rewrite is Stage 2 |
+| Paths and modules | `lib/course-data.ts` | `track` replaced with `paths[]` plus `core`. Path focus lines are generated from data, so they can't drift. UK spellings changed to US |
+| SEO | `app/layout.tsx`, `app/*/layout.tsx`, `app/sitemap.ts`, `app/robots.ts` | Title template, new descriptions with no "passive income", Open Graph and Twitter cards, canonical URLs, noindex on account pages |
+| Copy | `lib/course-config.ts`, signup and certificate pages | Tagline with no em dash, US date format, `lastCurriculumReview` retired |
+
+## Module mapping (please confirm)
+
+| Module | Paths | Note |
+|---|---|---|
+| 1 Introduction to AI | Core (all) | |
+| 2 One-Person AI Creative Studio | AI Content | |
+| 3 Digital Products | AI Products, shared with AI Content | Was in the Content path but tagged Products. Now shows both tags |
+| 4 Websites and Business Tools | AI Services | |
+| 5 Lead Delivery Business | AI Services | |
+| 6 Receptionists and Voice Agents | AI Services | |
+| 7 Complex AI Agents | AI Services, shared with AI Products | Was tagged Services but sat in the Products path. Now shows both tags |
+| 8 Micro-SaaS | AI Products | |
+| 9 Win Customers (30-day sprint) | Core (all) | |
+
+Resulting focus lines: AI Content = Modules 2, 3 and 9. AI Services = Modules 4, 5, 6, 7 and 9. AI Products = Modules 3, 7, 8 and 9.
+To change a mapping, edit `paths:` on that module in `lib/course-data.ts`.
+
+## Placeholders to fill
+
+- `public/david.jpg`: your photo (currently a grey placeholder). Square, at least 400x400.
+- `public/kit-preview.svg`: real kit mockup. To use a PNG or JPG instead, update `kit.previewImage` in `lib/site-config.ts`.
+- `lib/site-config.ts`:
+  - `featuredVideoUrl` ("Watch a real build")
+  - `thanksNextVideo` (title and URL)
+  - `sampleLessonEmbedUrl` (`https://www.youtube-nocookie.com/embed/VIDEO_ID`)
+  - `kit.deliveryUrl` (optional direct kit link)
+  - `kit.contents` copy: check every line is true of the real kit
+  - `lastUpdated`
+- The kit itself: example site, brief, prompts, time and cost, pitch.
+- Email provider env vars (below).
+- `lib/course-config.ts` `siteUrl`: confirm whether the canonical domain is `www.` or the bare domain. Sitemap, robots and canonicals use it.
+- Homepage and About both say sponsored videos are always labeled. Confirm that's true for every past video.
+
+## Connect the email sign-up
+
+Set these in Vercel (Project, Settings, Environment Variables), then redeploy.
+
+**Option A: webhook (recommended; works with any email tool)**
+```
+EMAIL_PROVIDER=webhook
+EMAIL_WEBHOOK_URL=https://hook.eu2.make.com/xxxxx
+EMAIL_WEBHOOK_SECRET=any-long-random-string   # optional, sent as X-Webhook-Secret
+```
+The JSON body contains `email`, `first_name`, `list` (`free-kit` or `course-waitlist`), `tags`, `page_path`, `form_location`, `signed_up_at`, `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `landing_page`, and the `first_*` versions of each.
+In Make: Custom webhook, then (optionally) a filter on the secret, then your ESP's "add subscriber" module with the tag from `list`.
+
+**Option B: Kit (ConvertKit)**
+```
+EMAIL_PROVIDER=kit
+KIT_API_KEY=...            # v4 API key
+KIT_FORM_ID_FREE_KIT=...   # and/or KIT_TAG_ID_FREE_KIT
+KIT_FORM_ID_COURSE_WAITLIST=...   # and/or KIT_TAG_ID_COURSE_WAITLIST
+EMAIL_SEND_UTM_FIELDS=true # only after creating custom fields utm_source, utm_medium, utm_campaign, utm_content
+```
+
+**Option C: MailerLite**
+```
+EMAIL_PROVIDER=mailerlite
+MAILERLITE_API_KEY=...
+MAILERLITE_GROUP_ID_FREE_KIT=...
+MAILERLITE_GROUP_ID_COURSE_WAITLIST=...
+EMAIL_SEND_UTM_FIELDS=true # only after creating those custom fields
+```
+
+If `EMAIL_PROVIDER` is not set in production, the form shows an error, so a missing setup can't fail silently. Locally it logs to the terminal.
+
+Set up kit delivery inside your email tool: an automation on the `free-kit` tag or form that sends the kit email.
+
+## Course mode
+
+`NEXT_PUBLIC_COURSE_MODE=waitlist` in Vercel switches `/course` to the waitlist. Leave it unset for `live`. Redeploy after changing it.
+Existing buyers can log in and use the course in either mode. `/signup` still works directly in waitlist mode, so don't link it anywhere while the course is closed.
+
+## Test the GA4 `generate_lead` event
+
+1. Deploy (or `npm run dev`), then open `/free-kit?utm_source=youtube&utm_medium=video&utm_campaign=test&utm_content=test-video`.
+2. In GA4, go to Admin, then DebugView. Install the "Google Analytics Debugger" Chrome extension so your browser shows up there.
+3. Submit the form with a real address. In DebugView you should see `generate_lead` with `utm_content = test-video`, `form_location = free-kit-page` and `list = free-kit`.
+4. In Admin, open Events, find `generate_lead` (it can take up to 24 hours to appear) and mark it as a **key event**.
+5. To read results per video, go to Admin, then Custom definitions, and register event-scoped dimensions for `utm_content` and `form_location`. Then build an Explore report of `generate_lead` count by `utm_content`.
+6. UTM convention for every video: `?utm_source=youtube&utm_medium=video&utm_campaign=free-kit&utm_content=<video-slug>`. Use `utm_medium=pinned_comment` for the pinned comment link so you can compare the description and the comment.
+
+Sessions per video come from GA4's own session source/medium/campaign and content dimensions, from the same UTM links.
+
+## Found in the repo, not changed (needs your decision)
+
+1. **Stripe charges $9.99.** `lib/stripe.ts` has `COURSE_PRICE = 999`, while the site says $97.
+2. **The signup to checkout flow looks broken.** `app/signup/page.tsx` posts to `/api/auth/register`, which doesn't exist (the route is `/api/signup`), then sends the browser to `GET /api/checkout`, which only accepts POST. `/pricing` has the only working checkout button, and its copy is stale ("6 modules, 43+ lessons"). It's now noindexed and out of the nav.
+3. **Missing legal pages.** `/earnings-disclaimer`, `/affiliate-disclosure` and a cookie policy are linked in the footer but don't exist in this repo. There's also no GA consent mode, though the privacy policy says analytics run "with your consent".
+4. **The privacy policy doesn't mention the email list** or your email provider. Update it before collecting sign-ups.
+5. **The contact form goes nowhere.** `app/api/contact/route.ts` only logs messages to the server console.
+6. **Leftover Abacus script.** `app/layout.tsx` loads `https://apps.abacus.ai/chatllm/appllm-lib.js` on every page, a leftover from the original builder. Removing it would speed up the site. Left in place pending your OK.
+7. **Lesson-page preview flags aren't honoured.** Non-buyers can't open "free preview" lessons, so I removed the FAQ claim that they can.
+
+The live site may be running a newer local copy that never reached GitHub. If so, merge these changes into that copy rather than this one.

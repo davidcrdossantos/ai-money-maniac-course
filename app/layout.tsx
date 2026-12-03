@@ -4,22 +4,40 @@ import "./globals.css";
 import { Providers } from "@/components/providers";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { UtmCapture } from "@/components/utm-capture";
+import { courseConfig } from "@/lib/course-config";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const dynamic = "force-dynamic";
 
+const SITE_DESCRIPTION =
+  "Practical AI builds you can actually sell, with the real cost, what needed fixing and what David would charge. Plus honest tool verdicts and a free build kit.";
+
 export const metadata: Metadata = {
-  title: "AI Money Maniac - Learn to Make Money with AI",
-  description: "Master AI tools and build profitable online businesses. Learn to create AI services, automate workflows, and generate passive income.",
-  metadataBase: new URL(process.env.NEXTAUTH_URL || "http://localhost:3000"),
+  metadataBase: new URL(courseConfig.siteUrl),
+  title: {
+    default: "AI Money Maniac: AI builds you can actually sell",
+    template: "%s | AI Money Maniac",
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: "AI Money Maniac",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
   },
   openGraph: {
-    title: "AI Money Maniac - Learn to Make Money with AI",
-    description: "Master AI tools and build profitable online businesses.",
+    type: "website",
+    siteName: "AI Money Maniac",
+    locale: "en_US",
+    title: "AI Money Maniac: AI builds you can actually sell",
+    description: SITE_DESCRIPTION,
+    images: [{ url: "/og-image.png", alt: "AI Money Maniac" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AI Money Maniac: AI builds you can actually sell",
+    description: SITE_DESCRIPTION,
     images: ["/og-image.png"],
   },
 };
@@ -44,6 +62,7 @@ export default function RootLayout({
       </head>
       <body className={`${inter.className} bg-gray-900 text-white antialiased`}>
         <Providers>
+          <UtmCapture />
           <div className="min-h-screen flex flex-col">
             <Header />
             <main className="flex-1 pt-16">{children}</main>

@@ -1,8 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Link from "next/link";
-import { Zap, Target, Lightbulb, Users, ArrowRight, Youtube } from "lucide-react";
+import { Zap, Target, Lightbulb, Receipt, Scale, Youtube } from "lucide-react";
+import { KitSignupBox } from "@/components/kit-signup-box";
 
 export default function AboutPage() {
   return (
@@ -21,7 +21,7 @@ export default function AboutPage() {
             About <span className="text-green-400">AI Money Maniac</span>
           </h1>
           <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-            Teaching people how to turn AI skills into real income through practical, actionable courses.
+            I test what you can actually build and sell with AI, and show what it cost, what needed fixing and what I would charge.
           </p>
         </motion.div>
 
@@ -38,45 +38,38 @@ export default function AboutPage() {
                 <Target className="w-6 h-6 text-green-400" />
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-white mb-2">Our Mission</h2>
+                <h2 className="text-2xl font-bold text-white mb-2">What this site is for</h2>
                 <p className="text-gray-400">
-                  We believe everyone should have access to the knowledge needed to leverage AI for financial freedom. 
-                  Our mission is to cut through the noise and provide clear, practical guidance on using AI tools to generate income.
+                  There is a lot of noise about making money with AI. This site cuts it down to one question: could you build this and sell it to a real client? I show the build, the real cost and the price I would quote, including the parts that did not work.
                 </p>
               </div>
             </div>
           </div>
         </motion.div>
 
-        {/* What Makes Us Different */}
+        {/* How I work */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
           className="mb-16"
         >
-          <h2 className="text-2xl font-bold text-white mb-8 text-center">What Makes Us Different</h2>
+          <h2 className="text-2xl font-bold text-white mb-8 text-center">How I work</h2>
           <div className="grid md:grid-cols-3 gap-6">
             <div className="bg-gray-800/50 rounded-xl p-6 border border-gray-700/50">
               <Lightbulb className="w-10 h-10 text-yellow-400 mb-4" />
-              <h3 className="text-lg font-bold text-white mb-2">Practical Focus</h3>
-              <p className="text-gray-400 text-sm">
-                No fluff, no theory-heavy lectures. Every lesson is designed to give you actionable skills you can use immediately.
-              </p>
+              <h3 className="text-lg font-bold text-white mb-2">Practical builds</h3>
+              <p className="text-gray-400 text-sm">Real builds for real use cases, start to finish, so you can follow the same steps.</p>
             </div>
             <div className="bg-gray-800/50 rounded-xl p-6 border border-gray-700/50">
-              <Zap className="w-10 h-10 text-green-400 mb-4" />
-              <h3 className="text-lg font-bold text-white mb-2">Real Results</h3>
-              <p className="text-gray-400 text-sm">
-                We teach methods that actually work in the real world, backed by examples and case studies from successful AI entrepreneurs.
-              </p>
+              <Receipt className="w-10 h-10 text-green-400 mb-4" />
+              <h3 className="text-lg font-bold text-white mb-2">Real costs</h3>
+              <p className="text-gray-400 text-sm">Tool costs, hours and the fixes that were needed. Not the free-trial version of the numbers.</p>
             </div>
             <div className="bg-gray-800/50 rounded-xl p-6 border border-gray-700/50">
-              <Users className="w-10 h-10 text-blue-400 mb-4" />
-              <h3 className="text-lg font-bold text-white mb-2">Community</h3>
-              <p className="text-gray-400 text-sm">
-                Join a growing community of AI money makers who share strategies, wins, and support each other's journey.
-              </p>
+              <Scale className="w-10 h-10 text-blue-400 mb-4" />
+              <h3 className="text-lg font-bold text-white mb-2">Labeled sponsorships</h3>
+              <p className="text-gray-400 text-sm">Some videos are sponsored by tool companies. Sponsored content is always labeled as sponsored.</p>
             </div>
           </div>
         </motion.div>
@@ -94,9 +87,9 @@ export default function AboutPage() {
                 <Youtube className="w-8 h-8 text-white" />
               </div>
               <div className="text-center md:text-left">
-                <h2 className="text-2xl font-bold text-white mb-2">Follow Us on YouTube</h2>
+                <h2 className="text-2xl font-bold text-white mb-2">Watch on YouTube</h2>
                 <p className="text-gray-400 mb-4">
-                  Get free AI money-making tips, tutorials, and insights on our YouTube channel.
+                  Full builds and tool tests on the AI Money Maniac channel.
                 </p>
                 <a
                   href="https://www.youtube.com/@AI-MoneyManiac"
@@ -105,32 +98,15 @@ export default function AboutPage() {
                   className="inline-flex items-center gap-2 px-6 py-3 bg-red-500 text-white font-semibold rounded-lg hover:bg-red-600 transition-all"
                 >
                   <Youtube className="w-5 h-5" />
-                  Subscribe Now
+                  Visit the channel
                 </a>
               </div>
             </div>
           </div>
         </motion.div>
 
-        {/* CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="text-center"
-        >
-          <h2 className="text-2xl font-bold text-white mb-4">Ready to Start?</h2>
-          <p className="text-gray-400 mb-6">
-            Join the AI Money Maniac course and start building your AI-powered income today.
-          </p>
-          <Link
-            href="/signup"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold rounded-xl hover:from-green-600 hover:to-emerald-700 transition-all shadow-lg shadow-green-500/25"
-          >
-            Get Started Free
-            <ArrowRight className="w-5 h-5" />
-          </Link>
-        </motion.div>
+        {/* Free kit */}
+        <KitSignupBox formLocation="about" />
       </div>
     </div>
   );

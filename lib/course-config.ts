@@ -5,7 +5,7 @@
 export const courseConfig = {
   productName: 'AI Money Maniac: AI Income Launchpad 2026',
   siteName: 'AI Money Maniac',
-  tagline: 'Real AI income strategies — no fluff, no hype, just what works.',
+  tagline: 'Practical AI builds, real costs and honest verdicts. No hype.',
   currentPrice: 47,
   regularPrice: 97,
   currency: 'USD',
@@ -17,9 +17,9 @@ export const courseConfig = {
   // Course structure — keep in sync with course-data.ts
   moduleCount: 9,
   lessonCount: 72,
-  // Update these when you publish new data
+  // Update when you publish new data
   youtubeVideos: 214,
-  lastCurriculumReview: '2026-09',
+  // The site-wide "Last updated" date now lives in lib/site-config.ts (siteConfig.lastUpdated).
   // Contact and social
   contactEmail: 'hello@aimoneymaniac.com',
   founderName: 'David dos Santos',
@@ -58,9 +58,9 @@ export function getRegularPriceFormatted(): string {
  */
 export function getPricingNote(): string {
   if (isOfferActive()) {
-    const deadline = new Date(courseConfig.offerDeadline).toLocaleDateString('en-GB', {
-      day: 'numeric',
+    const deadline = new Date(courseConfig.offerDeadline).toLocaleDateString('en-US', {
       month: 'long',
+      day: 'numeric',
       year: 'numeric',
     })
     return `One-time founding-member payment of $${courseConfig.currentPrice} until ${deadline}, then $${courseConfig.regularPrice}`
