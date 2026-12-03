@@ -71,8 +71,9 @@ export default function Privacy() {
         <li><strong>Google:</strong> Google Analytics (with consent) and Google sign-in (if you use it).</li>
         <li><strong>Vercel:</strong> website hosting.</li>
         <li><strong>Neon:</strong> database hosting for accounts, purchases and course progress.</li>
-        <li><strong>{legal.emailProviderName.charAt(0).toUpperCase() + legal.emailProviderName.slice(1)}:</strong> storing the email list and sending emails, sometimes through an automation tool such as Make.</li>
-        <li><strong>Make (automation):</strong> forwards contact form messages and purchase notifications to my inbox, and may pass sign-ups to the email tool.</li>
+        <li><strong>{legal.emailProviderName}:</strong> storing the email list and sending the free kit and newsletter emails.</li>
+        <li><strong>Resend:</strong> emailing contact form messages and purchase alerts to my inbox.</li>
+        <li><strong>Namecheap:</strong> domain name and forwarding of emails sent to the site&apos;s contact address.</li>
         <li><strong>YouTube:</strong> embedded videos only load from YouTube when you press play.</li>
       </ul>
       <p>

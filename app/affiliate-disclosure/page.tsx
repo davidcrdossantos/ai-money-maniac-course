@@ -9,7 +9,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/affiliate-disclosure" },
 };
 
-// [DAVID: check the "Sponsorships" section matches your current sponsor contracts before publishing]
 export default function AffiliateDisclosurePage() {
   return (
     <LegalPage title="Affiliate Disclosure">
@@ -26,18 +25,9 @@ export default function AffiliateDisclosurePage() {
 
       <h2>Sponsorships</h2>
       <p>
-        Some videos and pages are paid for by the company whose tool is featured. Sponsored content is always labeled as sponsored, on
-        YouTube with the paid promotion label and in the description, and on this site with a &quot;Sponsored&quot; label. Content
-        that is not labeled sponsored was not paid for.
-      </p>
-      <p>
-        A sponsor pays for the feature, not the opinion. What I say about a tool is my own view from using it.
-      </p>
-
-      <h2>How I choose tools</h2>
-      <p>
-        I recommend tools I have used myself. An affiliate program or a sponsorship is never the reason a tool appears in a recommendation
-        list on its own, and a tool that offers no commission can still be the one I recommend.
+        Some videos and pages are paid for by the company whose tool is featured. Sponsored content is always labeled, and I only
+        feature tools I&apos;d actually use. On YouTube that means the paid promotion label and a note in the description; on this
+        site, a &quot;Sponsored&quot; label at the top of the page.
       </p>
 
       <h2>The course</h2>

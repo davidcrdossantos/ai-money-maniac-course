@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { notifyOwner } from "@/lib/notify";
+import { courseConfig } from "@/lib/course-config";
 
 export const dynamic = "force-dynamic";
 
@@ -22,11 +23,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
     }
 
-    // Forwards the message to NOTIFY_WEBHOOK_URL (e.g. a Make scenario that emails you)
+    // Emails the message to you through Resend (lib/notify.ts). Failures are logged there.
     const delivered = await notifyOwner("contact", { name, email, message });
-    if (!delivered && process.env.NODE_ENV === "production") {
+    // Show the visitor an error whenever the email didn't go out (in development without a key, let it pass)
+    if (!delivered && (process.env.RESEND_API_KEY || process.env.NODE_ENV === "production")) {
       return NextResponse.json(
-        { error: "Sorry, the message could not be sent. Please email us directly instead." },
+        { error: `Sorry, the message could not be sent. Please email ${courseConfig.contactEmail} directly.` },
         { status: 503 }
       );
     }

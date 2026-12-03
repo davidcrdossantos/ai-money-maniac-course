@@ -24,9 +24,13 @@ export function Footer() {
             <p className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-3">Site</p>
             <ul className="space-y-2">
               {[
+                { label: "Start here", href: "/start-here" },
                 { label: "Free kit", href: "/free-kit" },
+                { label: "Verdicts", href: "/verdicts" },
                 { label: "Course", href: "/course" },
                 { label: "About David", href: "/about" },
+                { label: "Tools I use", href: "/tools" },
+                { label: "Sponsors", href: "/sponsors" },
                 { label: "Contact", href: "/contact" },
               ].map(l => (
                 <li key={l.href}>

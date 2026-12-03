@@ -41,23 +41,23 @@ export default function HomePage() {
               Get the free kit
             </Link>
             <a
-              href={siteConfig.featuredVideoUrl}
+              href={siteConfig.featuredVideoUrl || courseConfig.youtubeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="px-2 py-2 text-center font-semibold text-gray-300 underline-offset-4 transition-colors hover:text-white hover:underline"
             >
-              Watch a real build ↗
+              {siteConfig.featuredVideoUrl ? 'Watch a real build ↗' : 'Watch the builds on YouTube ↗'}
             </a>
           </div>
         </div>
         <Link href="/free-kit" className="block" aria-label={`See what is in ${siteConfig.kit.name}`}>
           <Image
-            src={siteConfig.kit.previewImage}
-            alt={siteConfig.kit.previewAlt}
-            width={640}
-            height={480}
+            src={siteConfig.kit.preview.src}
+            alt={siteConfig.kit.preview.alt}
+            width={siteConfig.kit.preview.width}
+            height={siteConfig.kit.preview.height}
             priority
-            className="h-auto w-full rounded-2xl border border-gray-800"
+            className="mx-auto h-auto w-full max-w-[300px] rotate-2 rounded-xl border border-gray-700 shadow-2xl shadow-green-500/10 transition-transform hover:rotate-0"
           />
         </Link>
       </section>
@@ -71,7 +71,7 @@ export default function HomePage() {
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <h2 className="mb-3 text-3xl font-bold text-white">What&apos;s in the free kit</h2>
         <p className="mb-10 max-w-2xl text-gray-400">
-          {siteConfig.kit.name} is one complete build, start to finish, so you can copy the process for your first client.
+          {siteConfig.kit.name} is a {siteConfig.kit.pdfPages}-page guide to the whole process, from the first brief to the pitch and the final handover, worked through on one example.
         </p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {siteConfig.kit.contents.map(item => (
@@ -117,7 +117,7 @@ export default function HomePage() {
         <KitSignupBox
           formLocation="home-mid"
           heading="Start with one build you can pitch this week"
-          body="Get the free kit and follow the same brief, prompts and pitch I used. You will see the real time and cost too."
+          body="Get the free kit: the brief template, 7 copy-paste prompts, real time and cost estimates, pricing ranges and a pitch you can send."
         />
       </div>
 

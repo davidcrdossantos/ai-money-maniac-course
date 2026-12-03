@@ -51,7 +51,9 @@ const faqs = [
   },
   {
     q: 'Can I see the course before I pay?',
-    a: 'Yes. The curriculum below lists every module and lesson, and you can watch a sample lesson on this page. If you would like to start smaller, the free kit walks through one complete build.',
+    a: siteConfig.sampleLessonEmbedUrl
+      ? 'Yes. The curriculum below lists every module and lesson, and you can watch a sample lesson on this page. If you would like to start smaller, the free kit walks through the whole process for one website client.'
+      : 'Yes. The curriculum below lists every module and lesson. If you would like to start smaller, the free kit walks through the whole process for one website client.',
   },
 ]
 
@@ -98,7 +100,7 @@ export function CourseSales() {
           </p>
           <div className="mb-6 flex flex-col gap-4 sm:flex-row">
             {primaryCta}
-            {live && (
+            {live && siteConfig.sampleLessonEmbedUrl && (
               <a href="#sample-lesson" className="rounded-xl border border-gray-600 px-8 py-4 text-center text-lg font-semibold text-gray-200 transition-colors hover:border-gray-400 hover:text-white">
                 Watch a sample lesson
               </a>
@@ -135,7 +137,7 @@ export function CourseSales() {
         <KitSignupBox
           formLocation="course-top"
           heading="Not ready for a course? Start with the free kit."
-          body={`${siteConfig.kit.name}: one complete build with the brief, prompts, real cost and the pitch I would send.`}
+          body={`${siteConfig.kit.name}: the brief, 7 copy-paste prompts, time and cost estimates, pricing ranges and the pitch, for one website client.`}
         />
       </div>
 
@@ -165,12 +167,13 @@ export function CourseSales() {
       {/* ── Sample lesson + sprint explainer (live mode) ─────────────── */}
       {live && (
         <section id="sample-lesson" className="border-y border-gray-800 bg-gray-900/50">
-          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2">
+          <div className={`mx-auto grid gap-10 px-4 py-20 sm:px-6 ${siteConfig.sampleLessonEmbedUrl ? 'max-w-6xl lg:grid-cols-2' : 'max-w-3xl'}`}>
+            {siteConfig.sampleLessonEmbedUrl && (
             <div>
               <h2 className="mb-3 text-3xl font-bold text-white">Watch a sample lesson</h2>
               <p className="mb-6 text-gray-400">See exactly how a lesson is taught before you decide.</p>
               <div className="aspect-video overflow-hidden rounded-xl border border-gray-700 bg-gray-900">
-                {siteConfig.sampleLessonEmbedUrl && !loadVideo ? (
+                {!loadVideo ? (
                   // Click-to-load: nothing is requested from YouTube until the visitor chooses to play
                   <button
                     type="button"
@@ -181,7 +184,7 @@ export function CourseSales() {
                     <span className="font-semibold">Play the sample lesson</span>
                     <span className="max-w-sm text-xs text-gray-500">Loads the video from YouTube, which may set its own cookies.</span>
                   </button>
-                ) : siteConfig.sampleLessonEmbedUrl ? (
+                ) : (
                   <iframe
                     src={`${siteConfig.sampleLessonEmbedUrl}${siteConfig.sampleLessonEmbedUrl.includes('?') ? '&' : '?'}autoplay=1`}
                     title="Sample lesson from the course"
@@ -190,14 +193,10 @@ export function CourseSales() {
                     allow="autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                   />
-                ) : (
-                  <div className="flex h-full items-center justify-center p-6 text-center text-sm text-gray-500">
-                    Sample lesson video coming soon.
-                    {/* [DAVID: set sampleLessonEmbedUrl in lib/site-config.ts] */}
-                  </div>
                 )}
               </div>
             </div>
+            )}
             <div>
               <h2 className="mb-3 text-3xl font-bold text-white">How the 30-day sprint fits the 12 to 16 week program</h2>
               <ol className="mt-6 space-y-5">

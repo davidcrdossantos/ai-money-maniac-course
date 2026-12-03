@@ -8,19 +8,22 @@ import { useState, useEffect } from "react";
 import { Menu, X, LogOut } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-// Stage 1 navigation. The free kit is the highlighted button; the course sits beside the other links.
+// Main navigation: Start Here, Verdicts, Free Kit (highlighted button), Course, About.
+// Tools, Sponsors, Contact and the legal pages live in the footer.
 const PUBLIC_LINKS = [
-  { href: "/", label: "Home" },
+  { href: "/start-here", label: "Start Here" },
+  { href: "/verdicts", label: "Verdicts" },
+];
+const PUBLIC_LINKS_AFTER_KIT = [
   { href: "/course", label: "Course" },
   { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
 ];
 
 const MEMBER_LINKS = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/course", label: "Course" },
+  { href: "/verdicts", label: "Verdicts" },
   { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
 ];
 
 export function Header() {
@@ -47,7 +50,7 @@ export function Header() {
       isActive(href) ? "text-white bg-gray-800" : "text-gray-300 hover:text-white hover:bg-gray-800"
     }`;
 
-  const kitButton = (extra = "", label = "Get the free kit") => (
+  const kitButton = (extra = "", label = "Free Kit") => (
     <Link
       href="/free-kit"
       className={`px-4 py-2 whitespace-nowrap bg-green-500 text-black font-bold rounded-lg hover:bg-green-400 transition-colors shadow-lg shadow-green-500/20 ${extra}`}
@@ -80,6 +83,16 @@ export function Header() {
                 {l.label}
               </Link>
             ))}
+            {!isAuthenticated && (
+              <>
+                {kitButton("mx-2")}
+                {PUBLIC_LINKS_AFTER_KIT.map(l => (
+                  <Link key={l.href} href={l.href} className={linkClass(l.href)} aria-current={isActive(l.href) ? "page" : undefined}>
+                    {l.label}
+                  </Link>
+                ))}
+              </>
+            )}
             {isAuthenticated ? (
               <button
                 onClick={() => signOut({ callbackUrl: "/" })}
@@ -89,18 +102,15 @@ export function Header() {
                 Log out
               </button>
             ) : (
-              <>
-                <Link href="/login" className="px-3 py-2 text-gray-400 hover:text-white transition-colors">
-                  Log in
-                </Link>
-                {kitButton("ml-2")}
-              </>
+              <Link href="/login" className="px-3 py-2 text-gray-400 hover:text-white transition-colors">
+                Log in
+              </Link>
             )}
           </nav>
 
           {/* Mobile */}
           <div className="flex items-center gap-2 md:hidden">
-            {!isAuthenticated && kitButton("text-sm px-3", "Free kit")}
+            {!isAuthenticated && kitButton("text-sm px-3")}
             <button
               className="p-2 text-gray-300 hover:text-white"
               onClick={() => setIsMenuOpen(o => !o)}
@@ -124,7 +134,7 @@ export function Header() {
             className="md:hidden bg-gray-950/95 backdrop-blur-md border-t border-gray-800"
           >
             <nav aria-label="Mobile" className="px-4 py-4 space-y-1">
-              {links.map(l => (
+              {(isAuthenticated ? links : [...links, ...PUBLIC_LINKS_AFTER_KIT]).map(l => (
                 <Link key={l.href} href={l.href} className={`block ${linkClass(l.href)} py-3`}>
                   {l.label}
                 </Link>
@@ -142,7 +152,7 @@ export function Header() {
                   <Link href="/login" className="block px-3 py-3 text-gray-400 hover:text-white rounded-lg">
                     Log in
                   </Link>
-                  {kitButton("block text-center py-3")}
+                  {kitButton("block text-center py-3", "Get the free kit")}
                 </>
               )}
             </nav>

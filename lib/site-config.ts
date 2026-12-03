@@ -1,19 +1,24 @@
 // lib/site-config.ts
-// Site-level settings for the email-first site: course mode, last-updated date,
-// free kit details, placeholder URLs and the three learning paths.
-// Product facts (price, guarantee, contact email) stay in course-config.ts.
+// Site-level settings: course mode, last-updated date, free kit, video links, legal details
+// and the three learning paths. Product facts (price, guarantee, contact email) stay in course-config.ts.
+// Anything left as an empty string is hidden on the site until you fill it in.
 
 export type CourseMode = 'live' | 'waitlist'
 
 /**
- * Feature flag for /course.
- * 'live'     = sales page with buy button, sample lesson and sprint explainer.
+ * Switch for /course.
+ * 'live'     = sales page with buy button, sample lesson and program explainer.
  * 'waitlist' = buy button replaced by a waitlist form (tagged course-waitlist).
  * Existing buyers can always log in and see their lessons in either mode.
  * Can be overridden without a code change via NEXT_PUBLIC_COURSE_MODE.
  */
 export const COURSE_MODE: CourseMode =
   process.env.NEXT_PUBLIC_COURSE_MODE === 'waitlist' ? 'waitlist' : 'live'
+
+export interface VideoLink {
+  title: string
+  url: string
+}
 
 export const siteConfig = {
   // One date for the whole site. Shown in the footer as "Last updated".
@@ -23,59 +28,80 @@ export const siteConfig = {
   kit: {
     name: 'Build and Pitch Your First AI Website',
     shortName: 'the free kit',
-    // [DAVID: replace /public/kit-preview.svg with a real mockup, same name or update here]
-    previewImage: '/kit-preview.svg',
-    previewAlt: 'Preview of the Build and Pitch Your First AI Website kit',
-    // Optional: a direct link to the kit (Google Drive, Notion, PDF).
-    // If set, the thank-you page shows a download button as well as the email note.
-    // [DAVID: paste the kit URL here, or leave empty if your email tool delivers it]
-    deliveryUrl: '' as string,
+    // The PDF lives in /public/free-kit/. Kit (ConvertKit) emails this link; the thank-you page links it too.
+    // Rebuild it from content/free-kit/*.md with: python scripts/build-kit-pdf.py
+    pdfUrl: '/free-kit/build-and-pitch-your-first-ai-website.pdf',
+    pdfPages: 16,
+    preview: {
+      src: '/free-kit/kit-cover.png',
+      width: 794,
+      height: 1123,
+      alt: 'Cover of the free kit: Build and Pitch Your First AI Website',
+    },
     contents: [
       {
-        title: 'A finished example website',
-        body: 'A real small-business site I built with AI, so you can see the standard you are aiming for.',
+        title: 'A worked example',
+        body: 'A full plan for a fictional local café: goals, sitemap, home page sections, sample copy and design direction.',
       },
       {
-        title: 'The brief',
-        body: 'The one-page client brief I worked from, ready to copy for your own first project.',
+        title: 'Client brief template',
+        body: 'The questions to ask before you build anything, ready to send or fill in on a 20-minute call.',
       },
       {
-        title: 'The exact prompts',
-        body: 'Every prompt I used, in order, including the ones that needed fixing and why.',
+        title: '7 copy-paste prompts',
+        body: 'Discovery, sitemap, copy, design, build, SEO and revisions, in order, each feeding the next.',
       },
       {
-        title: 'Real time and cost',
-        body: 'How many hours it took, what each tool cost and where the time actually went.',
+        title: 'Time and tool cost estimates',
+        body: 'Hours per stage for your first build and after a few, plus what the tools typically cost and who pays.',
       },
       {
-        title: 'A sample client pitch',
-        body: 'The pitch email and the price I would quote, so you can see how the build turns into an offer.',
+        title: 'Pricing ranges',
+        body: 'Typical ranges for small business sites and monthly care, and how to pick your own number.',
+      },
+      {
+        title: 'Cold pitch and proposal',
+        body: 'A short outreach message, a follow-up line and a one-page proposal you can adapt.',
+      },
+      {
+        title: 'Objection handling',
+        body: 'Straight answers to "it is too expensive", "can I just use AI myself?" and six more.',
+      },
+      {
+        title: 'Delivery checklist',
+        body: 'Content, mobile, forms, SEO basics and handover, checked before you send the final invoice.',
       },
     ],
   },
 
-  // ── Videos (placeholders) ───────────────────────────────────────────────
-  // [DAVID: swap these for real video URLs]
-  featuredVideoUrl: 'https://www.youtube.com/watch?v=REPLACE_WITH_BUILD_VIDEO_ID',
+  // ── Videos ──────────────────────────────────────────────────────────────
+  // Leave a URL empty to hide that link.
+  // Homepage "Watch a real build" link.
+  featuredVideoUrl: '' as string,
+  // Suggested next video on /free-kit/thanks. Falls back to the channel if empty.
   thanksNextVideo: {
-    title: 'Watch next: a full build from brief to pitch',
-    url: 'https://www.youtube.com/watch?v=REPLACE_WITH_NEXT_VIDEO_ID',
+    title: 'Watch a full build on the channel',
+    url: '' as string,
   },
   // Sample lesson for /course in live mode. Use the YouTube embed form:
   // https://www.youtube-nocookie.com/embed/VIDEO_ID
   sampleLessonEmbedUrl: '' as string,
+  // /start-here: up to 3 recommended videos per path. Empty entries are hidden.
+  startHereVideos: {
+    content: [] as VideoLink[],
+    services: [] as VideoLink[],
+    products: [] as VideoLink[],
+  },
 
   // ── Legal ───────────────────────────────────────────────────────────────
-  // Who runs the site, as shown on the privacy policy and terms.
-  // [DAVID: confirm, and add a company name or postal address if you trade through one]
+  // Who runs the site, as shown on the Legal Notice, Terms and Privacy pages.
   legal: {
-    // The business behind the site: David's freelance (sole trader) business in Portugal.
     operator: 'David Carlos dos Santos',
     businessType: 'freelance sole trader',
     tradingName: 'AI Money Maniac',
     country: 'Portugal',
-    // Left blank by David's choice (Dec 2026). Each appears on the Legal Notice, Terms and
-    // Privacy pages automatically if filled in. Portuguese e-commerce law (DL 7/2004) lists the
+    // Left blank by choice. Each appears on the Legal Notice, Terms and Privacy pages
+    // automatically when filled in. Portuguese e-commerce law (DL 7/2004) lists the
     // address and NIF as required information for online sellers.
     address: '' as string,
     taxId: '' as string,
@@ -83,13 +109,11 @@ export const siteConfig = {
     supervisoryAuthority: 'the Comissão Nacional de Proteção de Dados (CNPD) in Portugal',
     // Date shown on all legal pages. Update when you change any of them.
     lastUpdated: 'December 3, 2026',
-    // Name of the email tool, for the privacy policy. [DAVID: e.g. 'Kit', 'MailerLite']
-    emailProviderName: 'our email marketing provider',
+    emailProviderName: 'Kit (ConvertKit)',
   },
 
-
-  // ── Instructor photo ────────────────────────────────────────────────────
-  // [DAVID: add your photo at /public/david.jpg]
+  // ── Photo ───────────────────────────────────────────────────────────────
+  // Replace /public/david.jpg with your photo (square, at least 400 x 400).
   instructorPhoto: '/david.jpg',
 } as const
 

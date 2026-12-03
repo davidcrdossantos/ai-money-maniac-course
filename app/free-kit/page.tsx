@@ -6,12 +6,13 @@ import { SignupForm } from '@/components/signup-form'
 export const metadata: Metadata = {
   title: 'Free kit: Build and Pitch Your First AI Website',
   description:
-    'A finished example website, the client brief, the exact prompts, the real time and cost, and a sample client pitch. Free from AI Money Maniac.',
+    'A free 16-page kit: client brief template, 7 copy-paste prompts, time and cost estimates, pricing ranges, a cold pitch and proposal, objection handling and a delivery checklist.',
   alternates: { canonical: '/free-kit' },
   openGraph: {
     title: 'Free kit: Build and Pitch Your First AI Website',
-    description: 'One complete AI website build: the brief, the prompts, the real cost and the client pitch.',
+    description: 'The brief, the prompts, the real numbers and the pitch for your first AI website client.',
     url: '/free-kit',
+    images: [{ url: '/free-kit/kit-cover.png', width: 794, height: 1123, alt: 'Free kit cover' }],
   },
 }
 
@@ -27,12 +28,13 @@ export default function FreeKitPage() {
   const { kit } = siteConfig
   return (
     <div className="bg-gray-950 text-gray-100">
-      <section className="mx-auto grid max-w-6xl gap-10 px-4 pt-14 pb-16 sm:px-6 lg:grid-cols-2 lg:pt-20">
+      <section className="mx-auto grid max-w-6xl gap-10 px-4 pt-14 pb-16 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:pt-20">
         <div>
-          <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-green-400">Free kit</p>
+          <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-green-400">Free kit · {kit.pdfPages}-page PDF</p>
           <h1 className="mb-5 text-4xl font-extrabold leading-tight text-white sm:text-5xl">{kit.name}</h1>
           <p className="mb-8 text-lg leading-relaxed text-gray-300">
-            One real build, start to finish. The brief I worked from, every prompt I used, how long it took, what it cost and the pitch I would send a client. Copy the process for your first project.
+            The process I&apos;d follow to land a first paying website client: what to ask, the prompts to run, what it really
+            costs in time and tools, what to charge, how to pitch it and how to hand it over properly.
           </p>
 
           <div id="signup" className="rounded-2xl border border-green-500/30 bg-gray-900 p-6">
@@ -42,42 +44,46 @@ export default function FreeKitPage() {
           </div>
         </div>
 
-        <div className="space-y-6">
+        <div className="flex items-start justify-center">
           <Image
-            src={kit.previewImage}
-            alt={kit.previewAlt}
-            width={640}
-            height={480}
+            src={kit.preview.src}
+            alt={kit.preview.alt}
+            width={kit.preview.width}
+            height={kit.preview.height}
             priority
-            className="h-auto w-full rounded-2xl border border-gray-800"
+            className="h-auto w-full max-w-[340px] rounded-xl border border-gray-700 shadow-2xl shadow-green-500/10"
           />
-          <div>
-            <h2 className="mb-4 text-xl font-bold text-white">What&apos;s inside</h2>
-            <ul className="space-y-4">
-              {kit.contents.map(item => (
-                <li key={item.title} className="flex items-start gap-3">
-                  <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-green-400" />
-                  <div>
-                    <h3 className="font-semibold text-white">{item.title}</h3>
-                    <p className="mt-0.5 text-sm leading-relaxed text-gray-400">{item.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
       </section>
 
       <section className="border-t border-gray-800 bg-gray-900/50">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <h2 className="mb-8 text-2xl font-bold text-white sm:text-3xl">What&apos;s inside</h2>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {kit.contents.map(item => (
+              <li key={item.title} className="flex items-start gap-3 rounded-xl border border-gray-800 bg-gray-900 p-5">
+                <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-green-400" />
+                <div>
+                  <h3 className="font-semibold text-white">{item.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-gray-400">{item.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="border-t border-gray-800">
         <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
           <h2 className="mb-6 text-2xl font-bold text-white">Who it&apos;s for</h2>
-          <ul className="space-y-3 text-gray-300">
-            <li>Freelancers and creators who want to see whether an AI-built website is good enough to charge for.</li>
-            <li>People who have watched the tools on YouTube and want one complete, honest example to follow.</li>
-            <li>Anyone who wants the real numbers (time, tool costs, a sensible price) before they pitch a client.</li>
+          <ul className="list-disc space-y-3 pl-5 text-gray-300">
+            <li>Freelancers and creators who want to find out whether an AI-built website is something they can charge for.</li>
+            <li>People who have watched the tools on YouTube and want one complete process to follow, start to finish.</li>
+            <li>Anyone who wants realistic numbers (hours, tool costs, typical prices) before they pitch a client.</li>
           </ul>
           <p className="mt-6 text-sm text-gray-500">
-            No income promises. The kit shows one build and what I would charge for it. What you earn depends on your clients, your market and your work.
+            No income promises. Time, cost and pricing figures are estimates and typical ranges. What you earn depends on your
+            clients, your market and your work.
           </p>
           <a
             href="#signup"

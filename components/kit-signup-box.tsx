@@ -12,7 +12,7 @@ interface KitSignupBoxProps {
 export function KitSignupBox({
   formLocation,
   heading = `Free kit: ${siteConfig.kit.name}`,
-  body = 'A finished example site, the brief, the exact prompts, the real time and cost, and a sample client pitch.',
+  body = 'The brief template, 7 copy-paste prompts, time and cost estimates, pricing ranges, a pitch and proposal, objection handling and a delivery checklist.',
   className = '',
 }: KitSignupBoxProps) {
   return (

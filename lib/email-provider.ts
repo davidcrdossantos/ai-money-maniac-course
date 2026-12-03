@@ -1,13 +1,15 @@
 // lib/email-provider.ts
-// One place to connect the site's email sign-ups to your email tool.
-// Pick a provider with the EMAIL_PROVIDER environment variable (set it in Vercel):
+// Sends the site's email sign-ups to Kit (ConvertKit). Set in Vercel:
 //
-//   webhook     POSTs JSON to EMAIL_WEBHOOK_URL (Make, Zapier, n8n). Easiest; works with any ESP.
-//   kit         Kit (ConvertKit) API v4. Needs KIT_API_KEY plus a form ID per list.
-//   mailerlite  MailerLite API. Needs MAILERLITE_API_KEY plus a group ID per list.
-//   log         Logs the sign-up to the server console only. Default in development.
+//   EMAIL_PROVIDER=kit
+//   KIT_API_KEY                   Kit API v4 key (Settings > Developer)
+//   KIT_FORM_ID_FREE_KIT          the "Free kit" form. Its incentive email delivers the PDF.
+//   KIT_TAG_ID_FREE_KIT           optional tag, e.g. "free-kit"
+//   KIT_FORM_ID_COURSE_WAITLIST   optional, only used when COURSE_MODE is 'waitlist'
+//   KIT_TAG_ID_COURSE_WAITLIST    optional
 //
-// See WEBSITE-STAGE-1.md for the full setup steps.
+// Other values: 'webhook' (POSTs JSON to EMAIL_WEBHOOK_URL) and 'log' (server log only,
+// the default in development). See WEBSITE-LAUNCH.md for the Kit setup steps.
 
 export type ListId = 'free-kit' | 'course-waitlist'
 
@@ -23,11 +25,11 @@ export interface Subscriber {
 
 export type SubscribeResult = { ok: true } | { ok: false; error: string }
 
-type Provider = 'webhook' | 'kit' | 'mailerlite' | 'log'
+type Provider = 'webhook' | 'kit' | 'log'
 
 function getProvider(): Provider | null {
   const p = (process.env.EMAIL_PROVIDER || '').toLowerCase()
-  if (p === 'webhook' || p === 'kit' || p === 'mailerlite' || p === 'log') return p
+  if (p === 'webhook' || p === 'kit' || p === 'log') return p
   // Not configured: log in development, refuse in production so a missing setup is noticed.
   return process.env.NODE_ENV === 'production' ? null : 'log'
 }
@@ -87,35 +89,23 @@ async function sendKit(s: Subscriber) {
   if (!formId && !tagId) throw new Error(`No Kit form or tag ID set for list ${s.list}`)
   const headers = { 'X-Kit-Api-Key': apiKey }
 
-  // Create or update the subscriber, then add them to the form and/or tag.
+  // 1. Create (or update) the subscriber. New subscribers start as 'inactive' so the form's
+  //    double opt-in decides when they become active. Set KIT_SUBSCRIBER_STATE=active to skip that.
+  // 2. Add them to the form. On a double opt-in form this sends the incentive email,
+  //    whose confirm button opens the kit PDF.
+  // 3. Tag them (optional).
   await postJson(
     'https://api.kit.com/v4/subscribers',
     {
       email_address: s.email,
       first_name: s.firstName,
+      state: process.env.KIT_SUBSCRIBER_STATE === 'active' ? 'active' : 'inactive',
       ...(sendUtmFields() ? { fields: utmFields(s.attribution) } : {}),
     },
     headers
   )
   if (formId) await postJson(`https://api.kit.com/v4/forms/${formId}/subscribers`, { email_address: s.email }, headers)
   if (tagId) await postJson(`https://api.kit.com/v4/tags/${tagId}/subscribers`, { email_address: s.email }, headers)
-}
-
-async function sendMailerLite(s: Subscriber) {
-  const apiKey = process.env.MAILERLITE_API_KEY
-  if (!apiKey) throw new Error('MAILERLITE_API_KEY is not set')
-  const groupId =
-    s.list === 'free-kit' ? process.env.MAILERLITE_GROUP_ID_FREE_KIT : process.env.MAILERLITE_GROUP_ID_COURSE_WAITLIST
-  if (!groupId) throw new Error(`No MailerLite group ID set for list ${s.list}`)
-  await postJson(
-    'https://connect.mailerlite.com/api/subscribers',
-    {
-      email: s.email,
-      fields: { name: s.firstName, ...(sendUtmFields() ? utmFields(s.attribution) : {}) },
-      groups: [groupId],
-    },
-    { Authorization: `Bearer ${apiKey}` }
-  )
 }
 
 // ── Entry point ────────────────────────────────────────────────────────────
@@ -129,7 +119,6 @@ export async function subscribe(s: Subscriber): Promise<SubscribeResult> {
   try {
     if (provider === 'webhook') await sendWebhook(s)
     else if (provider === 'kit') await sendKit(s)
-    else if (provider === 'mailerlite') await sendMailerLite(s)
     else console.log('[subscribe] (log mode)', JSON.stringify(s))
     return { ok: true }
   } catch (err) {
