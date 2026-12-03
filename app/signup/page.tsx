@@ -5,6 +5,7 @@ import { signIn, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Loader2, Shield, CheckCircle, Lock, BookOpen, Award, Clock } from "lucide-react";
+import { getAttribution, getAttributionQuery } from "@/lib/utm";
 import { courseConfig, getActivePriceFormatted, getPricingNote, isOfferActive } from "@/lib/course-config";
 
 export default function SignupPage() {
@@ -21,7 +22,10 @@ export default function SignupPage() {
     if (status === "authenticated") {
       fetch("/api/user/purchase-status")
         .then(r => r.json())
-        .then(data => router.replace(data.hasPurchased ? "/dashboard" : "/api/checkout"))
+        .then(data => {
+          if (data.hasPurchased) router.replace("/dashboard");
+          else window.location.href = `/api/checkout${getAttributionQuery()}`;
+        })
         .catch(() => router.replace("/dashboard"));
     }
   }, [status, router]);
@@ -31,16 +35,18 @@ export default function SignupPage() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/auth/register", {
+      const res = await fetch("/api/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ name, email, password, attribution: getAttribution() }),
       });
       const data = await res.json();
+      if (res.status === 409) { setError("You already have an account with this email. Log in instead and you will go straight to payment."); setLoading(false); return; }
       if (!res.ok) { setError(data.error ?? "Something went wrong. Please try again."); setLoading(false); return; }
       const result = await signIn("credentials", { email, password, redirect: false });
       if (result?.error) { setError("Account created but sign-in failed. Please try logging in."); setLoading(false); return; }
-      router.push("/api/checkout");
+      // Full navigation (not router.push) so the browser follows the redirect to Stripe
+      window.location.href = `/api/checkout${getAttributionQuery()}`;
     } catch {
       setError("An unexpected error occurred. Please try again.");
       setLoading(false);
@@ -94,7 +100,7 @@ export default function SignupPage() {
 
             {/* Google */}
             <button
-              onClick={() => { setGoogleLoading(true); signIn("google", { callbackUrl: "/api/checkout" }); }}
+              onClick={() => { setGoogleLoading(true); signIn("google", { callbackUrl: `/api/checkout${getAttributionQuery()}` }); }}
               disabled={googleLoading}
               className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-white text-gray-900 font-semibold rounded-xl hover:bg-gray-100 transition-colors mb-4 disabled:opacity-60"
             >
@@ -137,12 +143,17 @@ export default function SignupPage() {
               </button>
             </form>
 
-            <p className="text-gray-600 text-xs text-center mt-4 leading-relaxed">
+            <p className="text-gray-500 text-xs text-center mt-4 leading-relaxed">
+              By creating an account you agree to the{" "}
+              <Link href="/terms" className="underline hover:text-gray-300">Terms</Link> and{" "}
+              <Link href="/privacy" className="underline hover:text-gray-300">Privacy Policy</Link>.
+            </p>
+            <p className="text-gray-600 text-xs text-center mt-2 leading-relaxed">
               Creating an account does not charge you. Payment is completed securely on the next page through Stripe.
             </p>
             <p className="text-gray-600 text-xs text-center mt-2">
               Already have an account?{" "}
-              <Link href="/login" className="text-green-400 hover:text-green-300">Log in</Link>
+              <Link href="/login?callbackUrl=/api/checkout" className="text-green-400 hover:text-green-300">Log in</Link>
             </p>
           </div>
 
@@ -181,7 +192,7 @@ export default function SignupPage() {
               <div>
                 <p className="text-white font-semibold text-sm mb-1">{courseConfig.refundDays}-Day Money-Back Guarantee</p>
                 <p className="text-gray-400 text-xs leading-relaxed">
-                  Not for you? Email us within {courseConfig.refundDays} days for a full refund — no questions asked.
+                  Not for you? Email us within {courseConfig.refundDays} days for a full refund.
                 </p>
               </div>
             </div>

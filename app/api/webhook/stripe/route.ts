@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { prisma } from '@/lib/db';
 import Stripe from 'stripe';
+import { completePurchase } from '@/lib/purchases';
 
 export const dynamic = 'force-dynamic';
 
@@ -57,38 +58,8 @@ export async function POST(request: NextRequest) {
             break;
           }
 
-          // Update existing purchase record
-          await prisma.purchase.updateMany({
-            where: { stripeSessionId: session.id },
-            data: {
-              status: 'completed',
-              stripePaymentId: session.payment_intent as string,
-            },
-          });
-
-          // Create purchase record if it doesn't exist (edge case)
-          const existingPurchase = await prisma.purchase.findFirst({
-            where: { stripeSessionId: session.id },
-          });
-
-          if (!existingPurchase) {
-            await prisma.purchase.create({
-              data: {
-                userId,
-                stripeSessionId: session.id,
-                stripePaymentId: session.payment_intent as string,
-                amount: session.amount_total ?? 999,
-                currency: session.currency ?? 'usd',
-                status: 'completed',
-              },
-            });
-          }
-
-          // Unlock course access
-          await prisma.user.update({
-            where: { id: userId },
-            data: { hasPurchased: true },
-          });
+          // Idempotent: safe if Stripe retries the event or the success page got there first
+          await completePurchase(session, userId);
 
           console.log(`✅ Course unlocked for user ${userId}`);
         } catch (error) {

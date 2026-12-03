@@ -1,5 +1,7 @@
 "use client";
 
+import { courseConfig } from "@/lib/course-config";
+
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, MessageSquare, Send, Loader2, CheckCircle, Youtube } from "lucide-react";
@@ -10,10 +12,12 @@ export default function ContactPage() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setError("");
 
     try {
       const res = await fetch("/api/contact", {
@@ -27,9 +31,13 @@ export default function ContactPage() {
         setName("");
         setEmail("");
         setMessage("");
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || `Sorry, that did not send. Please email ${courseConfig.contactEmail}.`);
       }
-    } catch (error) {
-      console.error("Contact form error:", error);
+    } catch (err) {
+      console.error("Contact form error:", err);
+      setError(`Sorry, that did not send. Please email ${courseConfig.contactEmail}.`);
     } finally {
       setLoading(false);
     }
@@ -68,10 +76,10 @@ export default function ContactPage() {
                   <div>
                     <h3 className="text-white font-semibold">Email</h3>
                     <a
-                      href="mailto:aimoneymachine93@gmail.com"
+                      href={`mailto:${courseConfig.contactEmail}`}
                       className="text-gray-400 hover:text-green-400 transition-colors"
                     >
-                      aimoneymachine93@gmail.com
+                      {courseConfig.contactEmail}
                     </a>
                   </div>
                 </div>
@@ -128,6 +136,11 @@ export default function ContactPage() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="bg-gray-800/50 rounded-xl p-6 border border-gray-700/50">
+                {error && (
+                  <p role="alert" className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+                    {error}
+                  </p>
+                )}
                 <h3 className="text-xl font-bold text-white mb-6">Send a Message</h3>
 
                 <div className="space-y-4">

@@ -23,8 +23,9 @@ export const authOptions: NextAuthOptions = {
         if (!credentials?.email || !credentials?.password) {
           return null;
         }
-        const user = await prisma.user.findUnique({
-          where: { email: credentials.email },
+        // Case-insensitive, so "David@..." and "david@..." are the same account
+        const user = await prisma.user.findFirst({
+          where: { email: { equals: credentials.email.trim(), mode: "insensitive" } },
         });
         if (!user || !user.password) return null;
         const isValid = await bcrypt.compare(credentials.password, user.password);

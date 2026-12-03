@@ -198,7 +198,7 @@ export default function CertificatePage() {
         >
           <div className="inline-flex items-center gap-2 bg-green-900/30 border border-green-700/50 text-green-300 px-6 py-3 rounded-full text-sm font-medium mb-4">
             <CheckCircle className="w-4 h-4" />
-            Course Complete — Well Done!
+            Course Complete. Well Done!
           </div>
           <p className="text-gray-400 text-sm">Your certificate is ready to download or print.</p>
         </motion.div>
@@ -306,7 +306,7 @@ export default function CertificatePage() {
             {
               icon: "🔄",
               title: "Revisit anytime",
-              desc: "Lessons are always available — tools change fast in 2026",
+              desc: "Lessons are always available, because tools change fast",
             },
           ].map((item) => (
             <div key={item.title} className="bg-gray-900 border border-gray-800 rounded-xl p-5 text-center">

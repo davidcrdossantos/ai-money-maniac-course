@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { CheckCircle, Loader2, XCircle, ArrowRight, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { hasAnalyticsConsent } from '@/lib/utm';
 
 function SuccessContent() {
   const searchParams = useSearchParams();
@@ -33,6 +34,18 @@ function SuccessContent() {
         const data = await response.json();
 
         if (response.ok && data.success) {
+          // GA4 purchase event. GA4 de-duplicates by transaction_id; the sessionStorage flag also stops refreshes re-sending it.
+          let alreadySent = false;
+          try { alreadySent = sessionStorage.getItem(`ga_purchase_${data.transactionId}`) === '1'; } catch {}
+          if (!alreadySent && hasAnalyticsConsent() && typeof (window as any).gtag === 'function') {
+            try { sessionStorage.setItem(`ga_purchase_${data.transactionId}`, '1'); } catch {}
+            (window as any).gtag('event', 'purchase', {
+              transaction_id: data.transactionId,
+              value: data.value,
+              currency: data.currency,
+              items: [{ item_id: 'ai-income-launchpad', item_name: 'AI Income Launchpad', price: data.value, quantity: 1 }],
+            });
+          }
           setStatus('success');
         } else {
           setStatus('error');
@@ -68,7 +81,7 @@ function SuccessContent() {
           <p className="text-muted-foreground mb-6">{error}</p>
           <div className="space-y-4">
             <Button asChild className="w-full">
-              <Link href="/pricing">Try Again</Link>
+              <Link href="/course#pricing">Try Again</Link>
             </Button>
             <Button asChild variant="outline" className="w-full">
               <Link href="/contact">Contact Support</Link>

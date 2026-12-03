@@ -1,7 +1,6 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Loader2, ChevronRight } from "lucide-react";
@@ -9,7 +8,7 @@ import Link from "next/link";
 import { courseModules, getTotalLessons } from "@/lib/course-data";
 import { ModuleCard } from "@/components/module-card";
 import { ProgressBar } from "@/components/progress-bar";
-import { Paywall } from "@/components/paywall";
+import { CourseSales } from "@/components/course-sales";
 
 interface Progress {
   moduleId: number;
@@ -19,16 +18,9 @@ interface Progress {
 
 export default function CoursePage() {
   const { data: session, status } = useSession() || {};
-  const router = useRouter();
   const [progress, setProgress] = useState<Progress[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasPurchased, setHasPurchased] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    if (status === "unauthenticated") {
-      router.replace("/login");
-    }
-  }, [status, router]);
 
   useEffect(() => {
     if (status === "authenticated") {
@@ -63,6 +55,11 @@ export default function CoursePage() {
     }
   };
 
+  // Visitors who are not logged in see the sales page (or waitlist, depending on COURSE_MODE).
+  if (status === "unauthenticated") {
+    return <CourseSales />;
+  }
+
   if (status === "loading" || loading || hasPurchased === null) {
     return (
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
@@ -75,8 +72,9 @@ export default function CoursePage() {
     return null;
   }
 
+  // Logged in but not enrolled: same sales page. Buyers continue to their lessons below.
   if (!hasPurchased) {
-    return <Paywall />;
+    return <CourseSales />;
   }
 
   const totalLessons = getTotalLessons();
@@ -119,7 +117,7 @@ export default function CoursePage() {
             AI Money Maniac <span className="text-green-400">Course</span>
           </h1>
           <p className="text-gray-400 mb-6 max-w-2xl">
-            Master AI tools and build profitable online businesses. Complete all {courseModules.length} modules to unlock your AI-powered income potential.
+            Work through the modules for your path, then finish with the 30-day launch sprint in Module 9.
           </p>
 
           <div className="bg-gray-800/50 rounded-xl p-6 border border-gray-700/50">

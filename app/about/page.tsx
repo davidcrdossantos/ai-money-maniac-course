@@ -1,137 +1,95 @@
-"use client";
-
-import { motion } from "framer-motion";
-import Link from "next/link";
-import { Zap, Target, Lightbulb, Users, ArrowRight, Youtube } from "lucide-react";
+import Link from 'next/link'
+import Image from 'next/image'
+import { siteConfig } from '@/lib/site-config'
+import { courseConfig } from '@/lib/course-config'
+import { KitSignupBox } from '@/components/kit-signup-box'
 
 export default function AboutPage() {
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-gray-900">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-16"
-        >
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-green-400 to-emerald-600 rounded-2xl mb-6">
-            <Zap className="w-10 h-10 text-white" />
+    <div className="bg-gray-950 text-gray-100">
+      <section className="mx-auto max-w-3xl px-4 pt-14 pb-6 sm:px-6">
+        <div className="flex flex-col items-start gap-8 sm:flex-row sm:items-center">
+          <Image
+            src={siteConfig.instructorPhoto}
+            alt={`Photo of ${courseConfig.founderName}`}
+            width={160}
+            height={160}
+            priority
+            className="h-36 w-36 shrink-0 rounded-full border-2 border-gray-700 object-cover"
+          />
+          <div>
+            <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-green-400">About</p>
+            <h1 className="text-4xl font-extrabold text-white sm:text-5xl">Hi, I&apos;m David.</h1>
+            <p className="mt-3 text-lg text-gray-300">
+              I test what you can actually build and sell with AI, and show what it cost, what needed fixing and what I&apos;d charge.
+            </p>
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">
-            About <span className="text-green-400">AI Money Maniac</span>
-          </h1>
-          <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-            Teaching people how to turn AI skills into real income through practical, actionable courses.
-          </p>
-        </motion.div>
+        </div>
+      </section>
 
-        {/* Mission Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="mb-16"
-        >
-          <div className="bg-gray-800/50 rounded-2xl p-8 border border-gray-700/50">
-            <div className="flex items-start gap-4 mb-6">
-              <div className="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                <Target className="w-6 h-6 text-green-400" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold text-white mb-2">Our Mission</h2>
-                <p className="text-gray-400">
-                  We believe everyone should have access to the knowledge needed to leverage AI for financial freedom. 
-                  Our mission is to cut through the noise and provide clear, practical guidance on using AI tools to generate income.
-                </p>
-              </div>
-            </div>
-          </div>
-        </motion.div>
+      <article
+        className="mx-auto max-w-3xl px-4 pb-10 text-gray-300 leading-relaxed sm:px-6
+          [&_h2]:mt-12 [&_h2]:mb-4 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-white
+          [&_p]:mb-4 [&_a]:text-green-400 [&_a]:underline [&_strong]:text-white"
+      >
+        <h2>Where I come from</h2>
+        <p>
+          I&apos;m a growth marketer. I&apos;ve spent more than ten years in B2B sales, business development and growth marketing across
+          Africa, Asia and Europe, including running ads and campaigns for clients in the UK, the US and South Africa. I was COO of a
+          venture holding company, and today I co-run an AI automation and lead generation agency alongside this channel.
+        </p>
+        <p>
+          That background shapes how I look at AI. I don&apos;t care much whether a tool is impressive in a demo. I care whether someone
+          would pay for what you make with it, what it costs you to make, and how long it takes to get it right.
+        </p>
 
-        {/* What Makes Us Different */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="mb-16"
-        >
-          <h2 className="text-2xl font-bold text-white mb-8 text-center">What Makes Us Different</h2>
-          <div className="grid md:grid-cols-3 gap-6">
-            <div className="bg-gray-800/50 rounded-xl p-6 border border-gray-700/50">
-              <Lightbulb className="w-10 h-10 text-yellow-400 mb-4" />
-              <h3 className="text-lg font-bold text-white mb-2">Practical Focus</h3>
-              <p className="text-gray-400 text-sm">
-                No fluff, no theory-heavy lectures. Every lesson is designed to give you actionable skills you can use immediately.
-              </p>
-            </div>
-            <div className="bg-gray-800/50 rounded-xl p-6 border border-gray-700/50">
-              <Zap className="w-10 h-10 text-green-400 mb-4" />
-              <h3 className="text-lg font-bold text-white mb-2">Real Results</h3>
-              <p className="text-gray-400 text-sm">
-                We teach methods that actually work in the real world, backed by examples and case studies from successful AI entrepreneurs.
-              </p>
-            </div>
-            <div className="bg-gray-800/50 rounded-xl p-6 border border-gray-700/50">
-              <Users className="w-10 h-10 text-blue-400 mb-4" />
-              <h3 className="text-lg font-bold text-white mb-2">Community</h3>
-              <p className="text-gray-400 text-sm">
-                Join a growing community of AI money makers who share strategies, wins, and support each other's journey.
-              </p>
-            </div>
-          </div>
-        </motion.div>
+        <h2>Why this site exists</h2>
+        <p>
+          There&apos;s a lot of noise about making money with AI, and most of it skips the boring parts: the hours, the tool bills, the
+          fixes and the pricing. So every build here answers one question: <strong>could you sell this to a real client?</strong> I
+          show the build, what it cost, what broke and the price I&apos;d quote, and I&apos;m clear that my price is not a promise of what
+          you&apos;ll earn.
+        </p>
 
-        {/* YouTube Channel */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="mb-16"
-        >
-          <div className="bg-gradient-to-r from-red-500/20 to-red-600/20 rounded-2xl p-8 border border-red-500/30">
-            <div className="flex flex-col md:flex-row items-center gap-6">
-              <div className="w-16 h-16 bg-red-500 rounded-xl flex items-center justify-center flex-shrink-0">
-                <Youtube className="w-8 h-8 text-white" />
-              </div>
-              <div className="text-center md:text-left">
-                <h2 className="text-2xl font-bold text-white mb-2">Follow Us on YouTube</h2>
-                <p className="text-gray-400 mb-4">
-                  Get free AI money-making tips, tutorials, and insights on our YouTube channel.
-                </p>
-                <a
-                  href="https://www.youtube.com/@AI-MoneyManiac"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-red-500 text-white font-semibold rounded-lg hover:bg-red-600 transition-all"
-                >
-                  <Youtube className="w-5 h-5" />
-                  Subscribe Now
-                </a>
-              </div>
-            </div>
-          </div>
-        </motion.div>
+        <h2>What you can expect from me</h2>
+        <ul className="mb-4 list-disc space-y-2 pl-5">
+          <li>Real costs: tool plans, credits and hours, not the free-trial version.</li>
+          <li>What needed fixing, including the parts the AI got wrong.</li>
+          <li>Prices framed as my judgment for that piece of work, never as an income claim.</li>
+          <li>Sponsored content is always labeled, and I only feature tools I&apos;d actually use.</li>
+        </ul>
 
-        {/* CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="text-center"
-        >
-          <h2 className="text-2xl font-bold text-white mb-4">Ready to Start?</h2>
-          <p className="text-gray-400 mb-6">
-            Join the AI Money Maniac course and start building your AI-powered income today.
-          </p>
-          <Link
-            href="/signup"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold rounded-xl hover:from-green-600 hover:to-emerald-700 transition-all shadow-lg shadow-green-500/25"
-          >
-            Get Started Free
-            <ArrowRight className="w-5 h-5" />
-          </Link>
-        </motion.div>
+        <h2>About sponsorships</h2>
+        <p>
+          Some videos are paid for by the company whose tool is featured, and some links are affiliate links. That&apos;s part of how the
+          channel pays for itself. You&apos;ll always know which is which: sponsored videos carry YouTube&apos;s paid promotion label and a
+          note in the description, and sponsored verdicts on this site are labeled at the top. Details are in the{' '}
+          <Link href="/affiliate-disclosure">affiliate and sponsorship disclosure</Link>.
+        </p>
+
+        <h2>Where to go next</h2>
+        <ul className="mb-4 list-disc space-y-2 pl-5">
+          <li>
+            <Link href="/free-kit">The free kit</Link>: the whole process for a first website client, from brief to pitch.
+          </li>
+          <li>
+            <Link href="/start-here">Start here</Link>: the three paths and the builds to watch first.
+          </li>
+          <li>
+            <Link href="/verdicts">Verdicts</Link>: AI tools tested for real work.
+          </li>
+          <li>
+            <a href={courseConfig.youtubeUrl} target="_blank" rel="noopener noreferrer">
+              The YouTube channel
+            </a>
+            : every build, start to finish.
+          </li>
+        </ul>
+      </article>
+
+      <div className="mx-auto max-w-3xl px-4 pb-20 sm:px-6">
+        <KitSignupBox formLocation="about" />
       </div>
     </div>
-  );
+  )
 }
